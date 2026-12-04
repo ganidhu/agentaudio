@@ -164,7 +164,7 @@ final class AgentAudioModel: ObservableObject {
             return false
         }
 
-        var command = "mkdir -p /usr/local/bin /Library/Audio/Plug-Ins/HAL"
+        var command = "set -e; mkdir -p /usr/local/bin /Library/Audio/Plug-Ins/HAL"
         for driver in drivers {
             let target = "/Library/Audio/Plug-Ins/HAL/" + driver.lastPathComponent
             command += " && rm -rf \(Self.shellQuote(target)) && cp -R \(Self.shellQuote(driver.path)) /Library/Audio/Plug-Ins/HAL/ && chown -R root:wheel \(Self.shellQuote(target))"
