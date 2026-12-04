@@ -35,6 +35,8 @@ agentaudio play speech.wav --device AgentAudio
 agentaudio record captured.wav --device AgentAudio --seconds 5
 ```
 
+For full-duplex tests, use two devices as separate rigs: set the app input to `AgentAudio 1` and its output to `AgentAudio 2`. Playing into `AgentAudio 1` output injects microphone audio; recording `AgentAudio 2` input captures only the app response, without mixing the injected prompt into the capture.
+
 ## Uninstall
 
 ```bash
