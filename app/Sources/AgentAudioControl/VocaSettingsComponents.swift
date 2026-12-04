@@ -41,6 +41,8 @@ enum SystemAppearanceResolver {
 }
 
 enum VocaSettingsTheme {
+    static let islandCornerRadius: CGFloat = 18
+
     // Product palette. Accent is the single warm-yellow brand token used by controls,
     // icons, selection, onboarding, and status emphasis in both appearances.
     private static let accentNS = NSColor(red: 255.0 / 255.0, green: 214.0 / 255.0, blue: 64.0 / 255.0, alpha: 1)

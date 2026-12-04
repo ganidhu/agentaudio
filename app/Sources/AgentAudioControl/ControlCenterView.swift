@@ -86,14 +86,14 @@ struct ControlSidebar: View {
         .frame(width: 216)
         .frame(maxHeight: .infinity, alignment: .topLeading)
         .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous)
                 .fill(.regularMaterial)
         )
         .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous)
                 .stroke(VocaSettingsTheme.sidebarBorder, lineWidth: 1)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous))
         .shadow(color: Color.black.opacity(0.08), radius: 16, y: 7)
     }
 
