@@ -110,7 +110,7 @@ struct OnboardingView: View {
             subtitle: "AgentAudio creates isolated virtual microphones and speakers, so agents can speak, play fixtures, capture responses, and verify real audio behavior end to end."
         ) {
             VStack(alignment: .leading, spacing: 20) {
-                HeroWaveform()
+                HeroLoopbackVisual()
                 AgentPromptCard()
             }
         }
@@ -336,22 +336,96 @@ struct AgentPromptCard: View {
     """
 }
 
-struct HeroWaveform: View {
+struct HeroLoopbackVisual: View {
     var body: some View {
         TimelineView(.animation) { timeline in
-            let time = timeline.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .center, spacing: 9) {
-                ForEach(0..<24, id: \.self) { index in
-                    let phase = Double(index) * 0.42
-                    let height = 24 + abs(sin(time * 1.8 + phase)) * 78
-                    Capsule(style: .continuous)
-                        .fill(index.isMultiple(of: 5) ? VocaSettingsTheme.limeCream : VocaSettingsTheme.ironGrey.opacity(0.72))
-                        .frame(width: 8, height: height)
-                        .shadow(color: VocaSettingsTheme.limeCream.opacity(index.isMultiple(of: 5) ? 0.18 : 0), radius: 8)
+            let progress = (timeline.date.timeIntervalSinceReferenceDate * 0.24).truncatingRemainder(dividingBy: 1)
+            ZStack {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(VocaSettingsTheme.controlFill.opacity(0.52))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .stroke(VocaSettingsTheme.border, lineWidth: 1)
+                    }
+
+                VStack(spacing: 31) {
+                    FlowLane(label: "PROMPT IN", progress: progress, reverse: false)
+                    FlowLane(label: "RESPONSE OUT", progress: (progress + 0.48).truncatingRemainder(dividingBy: 1), reverse: true)
                 }
+                .padding(.horizontal, 116)
+                .padding(.top, 5)
+
+                HStack {
+                    EndpointNode(icon: "mic.fill", title: "INPUT RIG", device: "AgentAudio 1")
+                    Spacer()
+                    EndpointNode(icon: "speaker.wave.2.fill", title: "OUTPUT RIG", device: "AgentAudio 2")
+                }
+                .padding(.horizontal, 22)
             }
-            .frame(height: 132)
+            .frame(height: 142)
         }
+    }
+}
+
+private struct FlowLane: View {
+    let label: String
+    let progress: Double
+    let reverse: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let travel = max(width - 10, 1)
+            let x = reverse ? width / 2 - 5 - travel * progress : -width / 2 + 5 + travel * progress
+            ZStack {
+                Capsule(style: .continuous)
+                    .fill(VocaSettingsTheme.ironGrey.opacity(0.18))
+                    .frame(height: 3)
+                Circle()
+                    .fill(VocaSettingsTheme.limeCream)
+                    .frame(width: 8, height: 8)
+                    .shadow(color: VocaSettingsTheme.limeCream.opacity(0.48), radius: 7)
+                    .offset(x: x)
+                Text(label)
+                    .font(.system(size: 7.5, weight: .bold))
+                    .tracking(1)
+                    .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule(style: .continuous).fill(VocaSettingsTheme.canvas))
+                    .offset(y: -13)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(height: 22)
+    }
+}
+
+private struct EndpointNode: View {
+    let icon: String
+    let title: String
+    let device: String
+
+    var body: some View {
+        VStack(spacing: 7) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    .fill(VocaSettingsTheme.deepBlack)
+                    .frame(width: 48, height: 48)
+                Image(systemName: icon)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(VocaSettingsTheme.limeCream)
+            }
+            .shadow(color: VocaSettingsTheme.limeCream.opacity(0.12), radius: 9, y: 3)
+            Text(title)
+                .font(.system(size: 7.5, weight: .bold))
+                .tracking(1)
+                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+            Text(device)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(VocaSettingsTheme.primaryText)
+        }
+        .frame(width: 104)
     }
 }
 
