@@ -94,14 +94,14 @@ enum VocaSettingsTheme {
 
     static var canvas: Color { adaptive(
         light: NSColor(red: 247.0 / 255.0, green: 247.0 / 255.0, blue: 247.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 8.0 / 255.0, green: 9.0 / 255.0, blue: 9.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 13.0 / 255.0, green: 15.0 / 255.0, blue: 15.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassCanvasOpacity", default: 0.28)
     ) }
 
     // AGENTS: Opaque windowShell RGB must match opaque sidebar RGB. The rounded panel corners reveal this chrome; a mismatch is the sidebar divider.
     static var windowShell: Color { adaptive(
         light: NSColor(red: 213.0 / 255.0, green: 214.0 / 255.0, blue: 208.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 4.0 / 255.0, green: 5.0 / 255.0, blue: 5.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 10.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassSidebarOpacity", default: 0.25)
     ) }
 
@@ -124,20 +124,20 @@ enum VocaSettingsTheme {
                 return .clear
             }
             return dark
-                ? NSColor(red: 4.0 / 255.0, green: 5.0 / 255.0, blue: 5.0 / 255.0, alpha: 1)
+                ? NSColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 10.0 / 255.0, alpha: 1)
                 : NSColor(red: 213.0 / 255.0, green: 214.0 / 255.0, blue: 208.0 / 255.0, alpha: 1)
         })
     }
 
     static var card: Color { adaptive(
         light: NSColor(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 242.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 18.0 / 255.0, green: 20.0 / 255.0, blue: 20.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 22.0 / 255.0, green: 24.0 / 255.0, blue: 24.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassCardOpacity", default: 0.44)
     ) }
 
     static var cardHover: Color { adaptive(
         light: NSColor(red: 248.0 / 255.0, green: 248.0 / 255.0, blue: 248.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 22.0 / 255.0, green: 24.0 / 255.0, blue: 24.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 26.0 / 255.0, green: 28.0 / 255.0, blue: 28.0 / 255.0, alpha: 1),
         transparencyAlpha: min(tuningValue("settingsGlassCardOpacity", default: 0.44) + 0.06, 1)
     ) }
 
@@ -190,7 +190,7 @@ enum VocaSettingsTheme {
 
     static var selectedSidebarFill: Color { adaptive(
         light: NSColor.white.withAlphaComponent(0.82),
-        dark: NSColor(red: 31.0 / 255.0, green: 31.0 / 255.0, blue: 31.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 34.0 / 255.0, green: 35.0 / 255.0, blue: 35.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassSelectionOpacity", default: 0.52)
     ) }
 
