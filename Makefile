@@ -11,7 +11,11 @@ driver:
 cli: agentaudio
 
 agentaudio: $(CLI_SRC)
-	swiftc -O -o $@ $(CLI_SRC) -framework AVFoundation -framework CoreAudio
+	rm -rf build-cli
+	mkdir -p build-cli
+	for arch in arm64 x86_64; do 		swiftc -O -target $$arch-apple-macos11.0 -o build-cli/agentaudio-$$arch $(CLI_SRC) -framework AVFoundation -framework CoreAudio; 	done
+	lipo -create build-cli/agentaudio-arm64 build-cli/agentaudio-x86_64 -output $@
+	rm -rf build-cli
 
 install: driver cli
 	for bundle in dist/*.driver; do \
@@ -35,4 +39,4 @@ reload:
 	sudo killall coreaudiod || true
 
 clean:
-	rm -rf dist build-driver agentaudio
+	rm -rf dist build-driver build-cli agentaudio
