@@ -46,6 +46,7 @@ struct OnboardingView: View {
         HStack(spacing: 0) {
             rail
                 .padding(.leading, 12)
+                .padding(.trailing, 10)
                 .padding(.vertical, 12)
             VStack(spacing: 0) {
                 progressRail
@@ -98,7 +99,7 @@ struct OnboardingView: View {
             Spacer()
         }
         .padding(.horizontal, 16)
-        .frame(width: 228)
+        .frame(width: 216)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(.regularMaterial)

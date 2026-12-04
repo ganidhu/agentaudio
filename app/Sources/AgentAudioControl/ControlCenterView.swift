@@ -31,6 +31,7 @@ struct ControlCenterView: View {
         HStack(spacing: 0) {
             ControlSidebar(selection: $page)
                 .padding(.leading, 12)
+                .padding(.trailing, 10)
                 .padding(.vertical, 12)
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -85,7 +86,7 @@ struct ControlSidebar: View {
                 .padding(.bottom, 18)
         }
         .padding(.horizontal, 14)
-        .frame(width: 224)
+        .frame(width: 216)
         .frame(maxHeight: .infinity, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
