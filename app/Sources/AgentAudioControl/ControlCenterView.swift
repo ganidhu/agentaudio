@@ -451,6 +451,7 @@ struct TestsView: View {
 }
 
 struct ControlSettingsView: View {
+    @EnvironmentObject private var model: AgentAudioModel
     @AppStorage("appAppearance") private var appearance = AppAppearance.system.rawValue
     @AppStorage("settingsTransparencyEnabled") private var transparency = false
     @AppStorage("controlCenterOnboardingComplete") private var onboardingComplete = true
