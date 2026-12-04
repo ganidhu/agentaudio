@@ -169,7 +169,7 @@ final class AgentAudioModel: ObservableObject {
             let target = "/Library/Audio/Plug-Ins/HAL/" + driver.lastPathComponent
             command += " && rm -rf \(Self.shellQuote(target)) && cp -R \(Self.shellQuote(driver.path)) /Library/Audio/Plug-Ins/HAL/ && chown -R root:wheel \(Self.shellQuote(target))"
         }
-        command += " && cp \(Self.shellQuote(cliURL.path)) /usr/local/bin/agentaudio && chmod 755 /usr/local/bin/agentaudio; killall coreaudiod 2>/dev/null || true"
+        command += " && cp \(Self.shellQuote(cliURL.path)) /usr/local/bin/agentaudio && chmod 755 /usr/local/bin/agentaudio && { killall coreaudiod 2>/dev/null || true; }"
 
         let escaped = command.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
         let script = "do shell script \"\(escaped)\" with administrator privileges"
