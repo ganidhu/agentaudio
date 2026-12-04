@@ -47,7 +47,7 @@ PY
         -e "s/__AA_FACTORY_UUID__/${factory_uuid}/g" \
         "$ROOT/Info.plist" > "$generated/Info.plist"
 
-    mkdir -p "$DIST/$bundle/Contents/MacOS"
+    mkdir -p "$DIST/$bundle/Contents/MacOS" "$DIST/$bundle/Contents/Resources"
     objects=()
     for arch in arm64 x86_64; do
         out="$generated/$executable-$arch"
@@ -60,6 +60,7 @@ PY
     done
     lipo -create "${objects[@]}" -output "$DIST/$bundle/Contents/MacOS/$executable"
     cp "$generated/Info.plist" "$DIST/$bundle/Contents/Info.plist"
+    cp "$ROOT/LICENSE" "$DIST/$bundle/Contents/Resources/LICENSE"
     codesign --force --sign "$IDENTITY" "$DIST/$bundle"
     echo "Built $name ($bundle)"
 done
