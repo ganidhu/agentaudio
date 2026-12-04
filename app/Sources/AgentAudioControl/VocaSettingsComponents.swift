@@ -199,14 +199,14 @@ enum VocaSettingsTheme {
     )
 
     static let sidebarSelectionRail = adaptive(
-        light: NSColor(red: 220.0 / 255.0, green: 247.0 / 255.0, blue: 99.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 0.9)
+        light: NSColor(red: 255.0 / 255.0, green: 214.0 / 255.0, blue: 64.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 255.0 / 255.0, green: 214.0 / 255.0, blue: 64.0 / 255.0, alpha: 0.95)
     )
 
     // Lime works as a fill/accent in light mode, but not as small text on pale surfaces.
     static let accentText = adaptive(
-        light: NSColor(red: 67.0 / 255.0, green: 80.0 / 255.0, blue: 88.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 220.0 / 255.0, green: 247.0 / 255.0, blue: 99.0 / 255.0, alpha: 1)
+        light: NSColor(red: 133.0 / 255.0, green: 93.0 / 255.0, blue: 0.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 255.0 / 255.0, green: 214.0 / 255.0, blue: 64.0 / 255.0, alpha: 1)
     )
 
     static let sidebarHoverFill = adaptive(

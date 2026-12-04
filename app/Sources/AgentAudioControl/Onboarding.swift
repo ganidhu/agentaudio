@@ -109,9 +109,8 @@ struct OnboardingView: View {
             title: "A virtual audio lab for agents\nthat need actual audio tests.",
             subtitle: "AgentAudio creates isolated virtual microphones and speakers, so agents can speak, play fixtures, capture responses, and verify real audio behavior end to end."
         ) {
-            VStack(alignment: .leading, spacing: 20) {
-                HeroLoopbackVisual()
-                    .padding(.top, 12)
+            VStack(alignment: .leading, spacing: 22) {
+                CapabilityStrip()
                 AgentPromptCard()
             }
         }
@@ -125,10 +124,10 @@ struct OnboardingView: View {
                 ? "The app can install two bundled duplex loopback devices. macOS will ask for administrator approval because CoreAudio drivers live in a system directory."
                 : "CoreAudio can see the AgentAudio fleet. Each device is independent, so injected prompts and captured responses do not bleed into each other."
         ) {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 15) {
                     InstallStateIcon(ok: !model.devices.isEmpty)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 5) {
                         Text(model.devices.isEmpty ? "Not installed yet" : "\(model.devices.count) device\(model.devices.count == 1 ? "" : "s") registered")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(VocaSettingsTheme.primaryText)
@@ -136,11 +135,12 @@ struct OnboardingView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(VocaSettingsTheme.secondaryText)
                     }
+                    Spacer()
                 }
 
                 if model.devices.isEmpty {
-                    HStack(spacing: 12) {
-                        Button(installAttempted ? "Try install again" : "Install devices") {
+                    HStack(spacing: 10) {
+                        Button(installAttempted ? "Try install again" : "Install CLI + devices") {
                             installAttempted = true
                             Task { _ = await model.installDrivers() }
                         }
@@ -149,11 +149,12 @@ struct OnboardingView: View {
                         Button("Refresh") { Task { await model.refreshDevices() } }
                             .buttonStyle(VocaSecondaryButtonStyle())
                     }
-                    Text("Terminal fallback: unzip the release package and run ./scripts/install-prebuilt.sh")
-                        .font(.system(size: 11.5, design: .monospaced))
-                        .foregroundStyle(VocaSettingsTheme.tertiaryText)
                 }
             }
+            .padding(18)
+            .frame(maxWidth: 560, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.72)))
+            .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
         }
     }
 
@@ -273,7 +274,7 @@ struct OnboardingCard<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 28) {
+        VStack(alignment: .leading, spacing: 24) {
             Text(eyebrow)
                 .font(.system(size: 10, weight: .bold))
                 .tracking(1.4)
@@ -291,8 +292,10 @@ struct OnboardingCard<Content: View>: View {
             content
         }
         .frame(maxWidth: 760, alignment: .leading)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .padding(.horizontal, 52)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.horizontal, 56)
+        .padding(.top, 62)
+        .padding(.bottom, 28)
     }
 }
 
@@ -301,34 +304,36 @@ struct AgentPromptCard: View {
     @State private var copied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            HStack {
+        VStack(alignment: .leading, spacing: 15) {
+            HStack(alignment: .center, spacing: 12) {
                 Text("AGENT SETUP PROMPT")
                     .font(.system(size: 9.5, weight: .bold))
                     .tracking(1.1)
                     .foregroundStyle(VocaSettingsTheme.tertiaryText)
                 Spacer()
-                Button(copied ? "Copied" : "Copy prompt") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(AgentPromptCard.prompt, forType: .string)
-                    copied = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { copied = false }
-                }
-                .buttonStyle(VocaSecondaryButtonStyle())
-                Button("GitHub docs") {
-                    if let url = URL(string: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment") {
-                        NSWorkspace.shared.open(url)
+                HStack(spacing: 9) {
+                    Button(copied ? "Copied" : "Copy prompt") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(AgentPromptCard.prompt, forType: .string)
+                        copied = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { copied = false }
                     }
+                    .buttonStyle(VocaSecondaryButtonStyle())
+                    Button("GitHub docs") {
+                        if let url = URL(string: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .buttonStyle(VocaSecondaryButtonStyle())
                 }
-                .buttonStyle(VocaSecondaryButtonStyle())
             }
             Text("Paste this into a macOS-capable agent to install AgentAudio, verify the virtual devices, inject speech into AgentAudio 1, capture responses from AgentAudio 2, and report loopback peak/RMS before claiming success.")
                 .font(.system(size: 12))
                 .foregroundStyle(VocaSettingsTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VocaSettingsTheme.controlFill))
+        .padding(18)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.78)))
         .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
     }
 
@@ -337,164 +342,45 @@ struct AgentPromptCard: View {
     """
 }
 
-struct HeroLoopbackVisual: View {
+struct CapabilityStrip: View {
     var body: some View {
-        TimelineView(.animation) { timeline in
-            let base = (timeline.date.timeIntervalSinceReferenceDate * 0.22).truncatingRemainder(dividingBy: 1)
-            ZStack {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                VocaSettingsTheme.controlFill.opacity(0.72),
-                                VocaSettingsTheme.limeCream.opacity(0.08),
-                                VocaSettingsTheme.controlFill.opacity(0.48)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .stroke(VocaSettingsTheme.border, lineWidth: 1)
-                    }
-
-                Circle()
-                    .stroke(VocaSettingsTheme.limeCream.opacity(0.09), lineWidth: 24)
-                    .frame(width: 230, height: 230)
-                    .blur(radius: 2)
-                    .offset(x: 0, y: -62)
-
-                VStack(spacing: 30) {
-                    FlowLane(label: "PROMPT IN", progress: base, reverse: false)
-                    FlowLane(label: "RESPONSE OUT", progress: (base + 0.48).truncatingRemainder(dividingBy: 1), reverse: true)
-                }
-                .padding(.horizontal, 118)
-                .padding(.top, 7)
-
-                HStack {
-                    EndpointNode(icon: "mic.fill", title: "INPUT RIG", device: "AgentAudio 1")
-                    Spacer()
-                    EndpointNode(icon: "speaker.wave.2.fill", title: "OUTPUT RIG", device: "AgentAudio 2")
-                }
-                .padding(.horizontal, 22)
-
-                Label("DUPLEX LOOPBACK", systemImage: "arrow.left.arrow.right")
-                    .font(.system(size: 8, weight: .bold))
-                    .tracking(0.8)
-                    .foregroundStyle(VocaSettingsTheme.deepBlack)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(Capsule(style: .continuous).fill(VocaSettingsTheme.limeCream))
-                    .shadow(color: VocaSettingsTheme.limeCream.opacity(0.34), radius: 10, y: 3)
-            }
-            .frame(height: 140)
+        HStack(spacing: 12) {
+            CapabilityCard(icon: "mic.fill", title: "Inject", detail: "Speech, fixtures, and tones")
+            CapabilityCard(icon: "speaker.wave.2.fill", title: "Capture", detail: "Isolated app output")
+            CapabilityCard(icon: "checkmark.circle", title: "Verify", detail: "Peak, RMS, and transcript")
         }
     }
 }
 
-private struct FlowLane: View {
-    let label: String
-    let progress: Double
-    let reverse: Bool
-
-    var body: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            ZStack {
-                Capsule(style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                VocaSettingsTheme.ironGrey.opacity(0.08),
-                                VocaSettingsTheme.limeCream.opacity(0.34),
-                                VocaSettingsTheme.ironGrey.opacity(0.08)
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(height: 3)
-
-                ForEach(0..<3, id: \.self) { index in
-                    ParticleDot(progress: particleProgress(index), reverse: reverse, width: width, scale: 1 - Double(index) * 0.2)
-                }
-
-                Text(label)
-                    .font(.system(size: 7.5, weight: .bold))
-                    .tracking(1)
-                    .foregroundStyle(VocaSettingsTheme.tertiaryText)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule(style: .continuous).fill(VocaSettingsTheme.canvas.opacity(0.86)))
-                    .offset(y: -13)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .frame(height: 22)
-    }
-
-    private func particleProgress(_ index: Int) -> Double {
-        (progress + Double(index) * 0.075).truncatingRemainder(dividingBy: 1)
-    }
-}
-
-private struct ParticleDot: View {
-    let progress: Double
-    let reverse: Bool
-    let width: CGFloat
-    let scale: Double
-
-    var body: some View {
-        let travel = max(width - 10, 1)
-        let progressWidth = travel * CGFloat(progress)
-        let x = reverse ? width / 2 - 5 - progressWidth : -width / 2 + 5 + progressWidth
-        Circle()
-            .fill(VocaSettingsTheme.limeCream.opacity(scale))
-            .frame(width: 8 * scale, height: 8 * scale)
-            .shadow(color: VocaSettingsTheme.limeCream.opacity(0.5 * scale), radius: 8)
-            .offset(x: x)
-    }
-}
-
-private struct EndpointNode: View {
+private struct CapabilityCard: View {
     let icon: String
     let title: String
-    let device: String
+    let detail: String
 
     var body: some View {
-        VStack(spacing: 7) {
-            ZStack {
-                Circle()
-                    .stroke(VocaSettingsTheme.limeCream.opacity(0.24), lineWidth: 5)
-                    .frame(width: 58, height: 58)
-                RoundedRectangle(cornerRadius: 17, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [VocaSettingsTheme.deepBlack, VocaSettingsTheme.surfaceBlack],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 49, height: 49)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 17, style: .continuous)
-                            .stroke(Color.white.opacity(0.12), lineWidth: 1)
-                    }
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(VocaSettingsTheme.limeCream)
+        VStack(alignment: .leading, spacing: 12) {
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(VocaSettingsTheme.limeCream)
+                .frame(width: 30, height: 30)
+                .overlay {
+                    Image(systemName: icon)
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(VocaSettingsTheme.deepBlack)
+                }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(VocaSettingsTheme.primaryText)
+                Text(detail)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .shadow(color: VocaSettingsTheme.limeCream.opacity(0.20), radius: 12, y: 4)
-            Text(title)
-                .font(.system(size: 7.5, weight: .bold))
-                .tracking(1)
-                .foregroundStyle(VocaSettingsTheme.tertiaryText)
-            Text(device)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(VocaSettingsTheme.primaryText)
         }
-        .frame(width: 104)
+        .padding(15)
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.68)))
+        .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
     }
 }
 
