@@ -237,7 +237,7 @@ struct InjectView: View {
                         } label: {
                             HStack(spacing: 7) {
                                 Text("Rate \(rate) wpm")
-                                Image(systemName: "slider.horizontal.2.rectangle.and.arrow.triangle.2.circlepath")
+                                Image(systemName: "chevron.down")
                                     .font(.system(size: 9, weight: .bold))
                             }
                         }
