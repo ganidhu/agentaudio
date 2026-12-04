@@ -11,13 +11,14 @@ Early MVP. The immediate milestones are:
 1. one stable duplex loopback device;
 2. a native `agentaudio` CLI for listing devices, playing audio into a device, recording a device input to WAV, and generating test tones;
 3. installer/uninstaller flows validated on a macOS VM;
-4. multiple independently named devices;
-5. directional devices and direct non-loopback injection/capture rings.
+4. configurable direct injection/capture rings and directional devices;
+5. a small menu-bar/control app for non-terminal users.
 
 ## Build and install
 
 ```bash
-make            # builds AgentAudio.driver and the CLI
+make            # builds one duplex loopback device and the CLI
+make DEVICES=3    # builds three independently named devices
 make install    # requires sudo; restarts coreaudiod
 ```
 

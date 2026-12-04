@@ -26,9 +26,9 @@ import os
 
 // MARK: - Configuration
 
-private let kDeviceName    = "AgentAudio"
-private let kDeviceUID     = "AgentAudioDevice_UID"
-private let kModelUID      = "AgentAudioDevice_Model"
+private let kDeviceName    = "__AA_DEVICE_NAME__"
+private let kDeviceUID     = "__AA_DEVICE_UID__"
+private let kModelUID      = "__AA_MODEL_UID__"
 private let kManufacturer  = "AgentAudio"
 private let kSampleRate: Float64 = 48_000
 private let kChannels: UInt32    = 2
@@ -43,7 +43,7 @@ private enum Obj {
     static let streamOutput: AudioObjectID = 4
 }
 
-private let gLog = Logger(subsystem: "com.ganidhu.agentaudio", category: "driver")
+private let gLog = Logger(subsystem: "__AA_BUNDLE_ID__", category: "driver")
 
 // These live in AudioServerPlugIn.h / CFPlugInCOM.h as C macros that Swift can't
 // import, so we recreate them here.

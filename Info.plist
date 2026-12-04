@@ -5,11 +5,11 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>English</string>
     <key>CFBundleExecutable</key>
-    <string>AgentAudio</string>
+    <string>__AA_EXECUTABLE__</string>
     <key>CFBundleIdentifier</key>
-    <string>com.ganidhu.agentaudio</string>
+    <string>__AA_BUNDLE_ID__</string>
     <key>CFBundleName</key>
-    <string>AgentAudio</string>
+    <string>__AA_DEVICE_NAME__</string>
     <key>CFBundlePackageType</key>
     <string>BNDL</string>
     <key>CFBundleShortVersionString</key>
@@ -18,7 +18,7 @@
     <string>1</string>
     <key>CFPlugInFactories</key>
     <dict>
-        <key>8F635A0D-5165-4924-988D-AE4B6E7E6201</key>
+        <key>__AA_FACTORY_UUID__</key>
         <string>AgentAudioCreate</string>
     </dict>
     <key>CFPlugInTypes</key>
@@ -26,7 +26,7 @@
         <!-- kAudioServerPlugInTypeUUID -->
         <key>443ABAB8-E7B3-491A-B985-BEB9187030DB</key>
         <array>
-            <string>8F635A0D-5165-4924-988D-AE4B6E7E6201</string>
+            <string>__AA_FACTORY_UUID__</string>
         </array>
     </dict>
 </dict>
