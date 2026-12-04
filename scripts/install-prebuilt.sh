@@ -10,5 +10,9 @@ for bundle in dist/*.driver; do
 done
 sudo mkdir -p /usr/local/bin
 sudo cp agentaudio /usr/local/bin/agentaudio
+if [ -d dist/AgentAudioControl.app ]; then
+    sudo rm -rf /Applications/AgentAudioControl.app
+    sudo cp -R dist/AgentAudioControl.app /Applications/
+fi
 sudo killall coreaudiod || true
-echo 'Installed AgentAudio. Run: agentaudio list'
+echo 'Installed AgentAudio. Run: agentaudio list or open AgentAudioControl.app' 

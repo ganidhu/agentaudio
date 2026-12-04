@@ -33,7 +33,7 @@ Download the latest `agentaudio-macos-universal.zip` release asset, unzip it, th
 ./scripts/install-prebuilt.sh
 ```
 
-The drivers are ad-hoc signed for local development use. Installation requires sudo and restarts `coreaudiod`.
+The drivers and control-center app are ad-hoc signed for local development use. Installation requires sudo, restarts `coreaudiod`, and copies `AgentAudioControl.app` into `/Applications` when present in the package.
 
 ## Build and install
 
