@@ -111,6 +111,7 @@ struct OnboardingView: View {
         ) {
             VStack(alignment: .leading, spacing: 20) {
                 HeroLoopbackVisual()
+                    .padding(.top, 12)
                 AgentPromptCard()
             }
         }
@@ -387,7 +388,7 @@ struct HeroLoopbackVisual: View {
                     .background(Capsule(style: .continuous).fill(VocaSettingsTheme.limeCream))
                     .shadow(color: VocaSettingsTheme.limeCream.opacity(0.34), radius: 10, y: 3)
             }
-            .frame(height: 146)
+            .frame(height: 140)
         }
     }
 }
