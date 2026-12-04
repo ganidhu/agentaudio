@@ -264,11 +264,13 @@ struct OnboardingView: View {
             if step != .welcome {
                 Button("Back") { previous() }
                     .buttonStyle(VocaSecondaryButtonStyle())
+                    .focusable(false)
             }
             Spacer()
             if step != .done {
                 Button("Skip setup") { complete = true }
                     .buttonStyle(VocaSecondaryButtonStyle())
+                    .focusable(false)
             }
             if step != .done {
                 Button(step == .firstTest ? "Finish" : "Continue") { next() }
