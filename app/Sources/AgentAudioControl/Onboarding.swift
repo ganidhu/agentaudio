@@ -46,6 +46,7 @@ struct OnboardingView: View {
         HStack(spacing: 0) {
             rail
             VStack(spacing: 0) {
+                progressRail
                 content
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 footer
@@ -91,11 +92,27 @@ struct OnboardingView: View {
                 .padding(.horizontal, 10)
                 .frame(height: 38)
             }
+
             Spacer()
         }
         .padding(.horizontal, 18)
         .frame(width: 242)
         .background(VocaSettingsTheme.sidebar)
+    }
+
+    private var progressRail: some View {
+        HStack(spacing: 7) {
+            ForEach(OnboardingStep.allCases) { item in
+                Capsule(style: .continuous)
+                    .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
+                    .frame(width: item == step ? 56 : 36, height: 5)
+                    .shadow(color: VocaSettingsTheme.accent.opacity(item == step ? 0.28 : 0), radius: 7, y: 2)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 56)
+        .padding(.top, 24)
+        .animation(.spring(response: 0.32, dampingFraction: 0.82), value: step)
     }
 
     @ViewBuilder
@@ -333,7 +350,7 @@ struct OnboardingCard<Content: View>: View {
         .frame(maxWidth: 760, alignment: .leading)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.horizontal, 56)
-        .padding(.top, 62)
+        .padding(.top, 34)
         .padding(.bottom, 28)
     }
 }
