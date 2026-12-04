@@ -2,83 +2,47 @@
 
 Configurable virtual audio devices for testing voice agents and audio apps on macOS.
 
-AgentAudio is a userspace CoreAudio HAL plug-in, not a kernel extension. Its first device is a 48 kHz stereo loopback: audio played into the virtual speaker appears on the virtual microphone. That means an agent can inject speech or generated tones into an app under test, and can record what the app sends to the virtual output.
+AgentAudio is a userspace CoreAudio HAL plug-in. Audio played into a virtual speaker appears on that device's virtual microphone, so agents can inject speech into an app under test and record the app's audio response.
 
-## Status
+## Quick start
 
-MacOS-VM-validated MVP. The driver builds as a universal ad-hoc-signed AudioServerPlugIn, multiple devices register as independent duplex virtual devices, and generated-tone loopback audio has been verified end-to-end: output written to one device is captured on that device's input while a second device remains silent.
-
-Current capabilities:
-
-- configurable fleet count, sample rate, and channel count at build time;
-- independent 32-bit float loopback rings per device;
-- device listing with input/output stream counts;
-- prerecorded audio playback through a selected virtual device;
-- generated sine-wave tones and generated macOS speech;
-- WAV recording and simple peak/RMS analysis;
-- clean install/uninstall through `make`.
-
-Planned next:
-
-- a persistent configuration file instead of rebuild-time fleet settings;
-- optional directional-only device exposure;
-- a small menu-bar/control app for non-terminal users;
-- signed and notarized installer packages.
-
-## Prebuilt release
-
-Download the latest `agentaudio-macos-universal.zip` release asset, unzip it, then run:
+Prebuilt release:
 
 ```bash
 ./scripts/install-prebuilt.sh
 ```
 
-The drivers are ad-hoc signed for local development use. Installation requires sudo and restarts `coreaudiod`.
-
-## Build and install
+From source:
 
 ```bash
-make                  # builds two duplex loopback devices and the CLI
-make DEVICES=3        # builds three independently named devices
-make DEVICES=2 SAMPLE_RATE=16000 CHANNELS=1  # voice-agent-style mono devices
-sudo make install     # restarts coreaudiod; use the same DEVICES value if customized
+make
+sudo make install
 ```
 
-Then run `agentaudio doctor` and `agentaudio onboard`. The onboarding output shows the exact two-device mic-injection/output-capture workflow for agents.
-
-## CLI
+Installation requires sudo and restarts `coreaudiod`. Then verify the installation:
 
 ```bash
 agentaudio doctor
 agentaudio onboard
+```
+
+## Essential commands
+
+```bash
 agentaudio list
-agentaudio tone 440 --seconds 2 --device "AgentAudio 1"
 agentaudio say "hello, this is a microphone test" --device "AgentAudio 1"
 agentaudio play speech.wav --device "AgentAudio 1"
 agentaudio record captured.wav --device "AgentAudio 2" --seconds 5
 agentaudio analyze captured.wav
 ```
 
-## Agent-facing audio tools
+## Documentation
 
-The CLI is deliberately scriptable so coding/testing agents can drive audio without a GUI:
+Detailed documentation lives in the [GitHub Wiki](https://github.com/ganidhu/agentaudio/wiki):
 
-```bash
-# Native macOS TTS, temporary file handled automatically
-agentaudio say "user says hello" --device "AgentAudio 1"
-printf "long generated prompt" | agentaudio say - --device "AgentAudio 1"
-
-# Prerecorded prompt or fixture audio
-agentaudio play fixtures/user-question.wav --device "AgentAudio 1"
-
-# Capture the app response when its output is AgentAudio 2
-agentaudio record response.wav --device "AgentAudio 2" --seconds 8
-agentaudio analyze response.wav
-```
-
-Pass `--rate` or set `AGENTAUDIO_SPEECH_RATE` to change native TTS speed, and pass `--voice` for a named macOS voice.
-
-For full-duplex tests, use two devices as separate rigs: set the app input to `AgentAudio 1` and its output to `AgentAudio 2`. Playing into `AgentAudio 1` output injects microphone audio; recording `AgentAudio 2` input captures only the app response, without mixing the injected prompt into the capture.
+- [Overview, status, and roadmap](https://github.com/ganidhu/agentaudio/wiki)
+- [Installation and uninstallation](https://github.com/ganidhu/agentaudio/wiki/Installation)
+- [CLI and agent workflows](https://github.com/ganidhu/agentaudio/wiki/CLI-and-Agent-Workflows)
 
 ## Uninstall
 
@@ -86,6 +50,6 @@ For full-duplex tests, use two devices as separate rigs: set the app input to `A
 sudo make uninstall
 ```
 
-## Driver provenance
+## Provenance
 
-The initial Swift AudioServerPlugIn structure is adapted from the MIT-licensed [Hush](https://github.com/timschmolka/hush) project. The loopback model follows the public behavior of BlackHole, while this implementation and control tooling are being built specifically for agent/app testing.
+The initial Swift AudioServerPlugIn structure is adapted from the MIT-licensed [Hush](https://github.com/timschmolka/hush) project.
