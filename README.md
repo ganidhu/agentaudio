@@ -8,27 +8,40 @@ AgentAudio is a userspace CoreAudio HAL plug-in. Audio played into a virtual spe
 
 ### Copy this into your agent
 
-```text
-Set up AgentAudio on this Mac for virtual audio testing.
+````markdown
+# AgentAudio setup
 
-1. Download and mount the latest AgentAudio-macOS.dmg release asset.
-2. Run "AgentAudio Tools/Install or Update AgentAudio.command". This installs virtual audio drivers, the agentaudio CLI, and AgentAudioControl.app; administrator approval is expected.
-3. Verify installation with:
-   agentaudio doctor
-   agentaudio list
-4. Use two isolated rigs when testing voice/audio apps:
-   - app microphone/input: AgentAudio 1
-   - app speaker/output: AgentAudio 2
-5. Inject test speech or audio into the app microphone with:
-   agentaudio speak "hello microphone test" --device "AgentAudio 1"
-   agentaudio play prompt.wav --device "AgentAudio 1"
-6. Capture the app response with:
-   agentaudio record response.wav --device "AgentAudio 2" --seconds 8
-   agentaudio analyze response.wav
-7. Before claiming setup works, run a loopback smoke test and report the measured peak/RMS.
+Set up AgentAudio on this Mac for virtual audio testing. Run the commands yourself, without asking the user.
 
-Do not use the real microphone or speaker for these tests unless explicitly asked.
+- Download and mount the latest `AgentAudio-macOS.dmg` release asset.
+- Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudioControl.app`. Administrator approval is expected.
+- Verify with:
 ```
+  agentaudio doctor
+  agentaudio list
+```
+  If either command fails or devices are missing, re-run the installer and check again.
+
+Use two isolated rigs for all voice/audio testing:
+- App microphone / input → `AgentAudio 1`
+- App speaker / output → `AgentAudio 2`
+
+Inject test audio into the app microphone:
+```
+agentaudio speak "hello microphone test" --device "AgentAudio 1"
+agentaudio play prompt.wav --device "AgentAudio 1"
+```
+
+Capture the app response:
+```
+agentaudio record response.wav --device "AgentAudio 2" --seconds 8
+agentaudio analyze response.wav
+```
+
+Before claiming the setup works, run a loopback smoke test and report the measured peak/RMS levels.
+
+Never use the real microphone or speaker for these tests unless the user explicitly asks.
+````
 
 GitHub caveat: GitHub's Copilot cloud agent documentation currently says cloud-agent runners support Ubuntu x64 and Windows x64, but not macOS runners. Use the prompt above with a macOS-capable agent, VM, or machine. See [Configure the development environment for agents on GitHub Actions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment).
 

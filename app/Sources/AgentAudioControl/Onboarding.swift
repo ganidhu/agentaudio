@@ -411,7 +411,38 @@ struct AgentPromptCard: View {
     }
 
     static let prompt = """
-    Set up AgentAudio on this Mac for virtual audio testing. Download and unzip the latest release from https://github.com/ganidhu/agentaudio/releases/latest/download/agentaudio-macos-universal.zip, run ./scripts/install-prebuilt.sh with administrator approval, then verify with agentaudio doctor and agentaudio list. Use AgentAudio 1 as the app microphone/input rig and AgentAudio 2 as the app speaker/output rig. Inject prompts with agentaudio speak or agentaudio play into AgentAudio 1. Capture responses with agentaudio record from AgentAudio 2 and inspect them with agentaudio analyze. Run ./scripts/loopback-test.sh "AgentAudio 1" and report the measured peak/RMS before claiming setup works. Do not use the real microphone or speaker unless explicitly asked.
+    # AgentAudio setup
+
+    Set up AgentAudio on this Mac for virtual audio testing. Run the commands yourself, without asking the user.
+
+    - Download and mount the latest `AgentAudio-macOS.dmg` release asset.
+    - Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudioControl.app`. Administrator approval is expected.
+    - Verify with:
+    ```
+      agentaudio doctor
+      agentaudio list
+    ```
+      If either command fails or devices are missing, re-run the installer and check again.
+
+    Use two isolated rigs for all voice/audio testing:
+    - App microphone / input → `AgentAudio 1`
+    - App speaker / output → `AgentAudio 2`
+
+    Inject test audio into the app microphone:
+    ```
+    agentaudio speak "hello microphone test" --device "AgentAudio 1"
+    agentaudio play prompt.wav --device "AgentAudio 1"
+    ```
+
+    Capture the app response:
+    ```
+    agentaudio record response.wav --device "AgentAudio 2" --seconds 8
+    agentaudio analyze response.wav
+    ```
+
+    Before claiming the setup works, run a loopback smoke test and report the measured peak/RMS levels.
+
+    Never use the real microphone or speaker for these tests unless the user explicitly asks.
     """
 }
 
