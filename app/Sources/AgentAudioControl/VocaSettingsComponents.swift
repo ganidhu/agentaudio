@@ -98,10 +98,11 @@ enum VocaSettingsTheme {
         transparencyAlpha: tuningValue("settingsGlassCanvasOpacity", default: 0.28)
     ) }
 
-    // AGENTS: Opaque windowShell RGB must match opaque sidebar RGB. The rounded panel corners reveal this chrome; a mismatch is the sidebar divider.
+    // The floating island supplies the sidebar separation now; the surrounding
+    // shell intentionally matches the content canvas instead of reading as a strip.
     static var windowShell: Color { adaptive(
-        light: NSColor(red: 229.0 / 255.0, green: 230.0 / 255.0, blue: 226.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 10.0 / 255.0, alpha: 1),
+        light: NSColor(red: 249.0 / 255.0, green: 249.0 / 255.0, blue: 249.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 13.0 / 255.0, green: 15.0 / 255.0, blue: 15.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassSidebarOpacity", default: 0.25)
     ) }
 
@@ -124,8 +125,8 @@ enum VocaSettingsTheme {
                 return .clear
             }
             return dark
-                ? NSColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 10.0 / 255.0, alpha: 1)
-                : NSColor(red: 229.0 / 255.0, green: 230.0 / 255.0, blue: 226.0 / 255.0, alpha: 1)
+                ? NSColor(red: 13.0 / 255.0, green: 15.0 / 255.0, blue: 15.0 / 255.0, alpha: 1)
+                : NSColor(red: 249.0 / 255.0, green: 249.0 / 255.0, blue: 249.0 / 255.0, alpha: 1)
         })
     }
 
