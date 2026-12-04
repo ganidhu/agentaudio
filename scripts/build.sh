@@ -5,6 +5,8 @@ COUNT="${DEVICES:-1}"
 PREFIX="${DEVICE_PREFIX:-AgentAudio}"
 DEPLOY="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
 IDENTITY="${CODESIGN_IDENTITY:--}"
+SAMPLE_RATE="${SAMPLE_RATE:-48000}"
+CHANNELS="${CHANNELS:-2}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
 BUILD="$ROOT/build-driver"
@@ -35,6 +37,8 @@ PY
         -e "s/__AA_DEVICE_UID__/${uid}/g" \
         -e "s/__AA_MODEL_UID__/${uid}.model/g" \
         -e "s/__AA_BUNDLE_ID__/${bundle_id}/g" \
+        -e "s/__AA_SAMPLE_RATE__/${SAMPLE_RATE}/g" \
+        -e "s/__AA_CHANNELS__/${CHANNELS}/g" \
         "$ROOT/src/AgentAudio.swift" > "$generated/AgentAudio.swift"
     sed \
         -e "s/__AA_EXECUTABLE__/${executable}/g" \

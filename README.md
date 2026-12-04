@@ -19,6 +19,7 @@ Early MVP. The immediate milestones are:
 ```bash
 make            # builds one duplex loopback device and the CLI
 make DEVICES=3    # builds three independently named devices
+make DEVICES=2 SAMPLE_RATE=16000 CHANNELS=1  # voice-agent-style mono devices
 make install    # requires sudo; restarts coreaudiod
 ```
 
