@@ -372,7 +372,8 @@ func interactiveMenu() -> Never {
                 if !text.isEmpty { try sayText(text, voice: nil, rate: nil, deviceName: device) }
             case "4":
                 let device = prompt("  Output rig [AgentAudio 2]: ", fallback: "AgentAudio 2")
-                let path = prompt("  Save as [response.wav]: ", fallback: "response.wav")
+                let defaultPath = "response-\(Int(Date().timeIntervalSince1970)).wav"
+                let path = prompt("  Save as [\(defaultPath)]: ", fallback: defaultPath)
                 try recordFile(path, deviceName: device, seconds: 5)
                 try analyzeFile(path)
             case "5":
