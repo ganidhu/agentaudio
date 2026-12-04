@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import Speech
 
 struct AudioDeviceInfo: Identifiable, Hashable {
     let id: Int
@@ -90,6 +91,23 @@ final class AgentAudioModel: ObservableObject {
             success = true
         }
         return success ? url : nil
+    }
+
+
+    func transcribe(_ url: URL) async -> String? {
+        do {
+            let text = try await Self.transcribeFile(url)
+            if let text, !text.isEmpty {
+                log("Transcribed \(url.lastPathComponent)")
+                return text
+            }
+            log("No speech was detected in \(url.lastPathComponent)")
+            return nil
+        } catch {
+            lastError = error.localizedDescription
+            log("Transcription failed: \(error.localizedDescription)")
+            return nil
+        }
     }
 
     func analyze(_ path: String) async -> String? {
@@ -212,6 +230,42 @@ final class AgentAudioModel: ObservableObject {
             process.waitUntilExit()
             return ProcessResult(status: process.terminationStatus, output: String(data: data, encoding: .utf8) ?? "")
         }.value
+    }
+
+
+    nonisolated static func transcribeFile(_ url: URL) async throws -> String? {
+        let status = await withCheckedContinuation { continuation in
+            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
+        }
+        guard status == .authorized else {
+            throw NSError(domain: "AgentAudio", code: 2, userInfo: [NSLocalizedDescriptionKey: "Speech recognition permission was not granted"])
+        }
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en_US")), recognizer.isAvailable else {
+            throw NSError(domain: "AgentAudio", code: 3, userInfo: [NSLocalizedDescriptionKey: "Speech recognition is unavailable on this Mac"])
+        }
+        final class ResumeBox: @unchecked Sendable {
+            private let lock = NSLock()
+            private var resumed = false
+            func claim() -> Bool {
+                lock.lock()
+                defer { lock.unlock() }
+                if resumed { return false }
+                resumed = true
+                return true
+            }
+        }
+        let box = ResumeBox()
+        return await withCheckedContinuation { continuation in
+            let request = SFSpeechURLRecognitionRequest(url: url)
+            request.shouldReportPartialResults = false
+            recognizer.recognitionTask(with: request) { result, error in
+                if let result, result.isFinal, box.claim() {
+                    continuation.resume(returning: result.bestTranscription.formattedString)
+                } else if error != nil, box.claim() {
+                    continuation.resume(returning: nil)
+                }
+            }
+        }
     }
 
     nonisolated static func parseDevices(_ output: String) -> [AudioDeviceInfo] {

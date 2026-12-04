@@ -263,6 +263,21 @@ struct InjectView: View {
                 }
             }
 
+            if !transcript.isEmpty {
+                SettingsGroup("Speech transcription") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(transcript)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(VocaSettingsTheme.primaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Transcribed locally with Apple's Speech framework after capture.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    }
+                    .padding(22)
+                }
+            }
+
             ActivityCard()
         }
         .onAppear { syncDevice() }
@@ -294,6 +309,7 @@ struct CaptureView: View {
     @State private var selectedDevice = ""
     @State private var seconds = 6.0
     @State private var result = ""
+    @State private var transcript = ""
     @State private var lastFile: URL?
 
     var body: some View {
@@ -318,6 +334,7 @@ struct CaptureView: View {
                                 if let url = await model.record(device: selectedDevice, seconds: seconds) {
                                     lastFile = url
                                     result = await model.analyze(url.path) ?? ""
+                                    transcript = await model.transcribe(url) ?? ""
                                 }
                             }
                         }
@@ -335,6 +352,21 @@ struct CaptureView: View {
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(VocaSettingsTheme.primaryText)
                         Text("A nonzero peak means the virtual output ring captured audio. Use the second device for isolated response capture during full-duplex tests.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    }
+                    .padding(22)
+                }
+            }
+
+            if !transcript.isEmpty {
+                SettingsGroup("Speech transcription") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(transcript)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(VocaSettingsTheme.primaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Transcribed locally with Apple's Speech framework after capture.")
                             .font(.system(size: 12))
                             .foregroundStyle(VocaSettingsTheme.secondaryText)
                     }
