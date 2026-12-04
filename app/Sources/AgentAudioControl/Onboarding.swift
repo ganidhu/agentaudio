@@ -71,7 +71,7 @@ struct OnboardingView: View {
                 HStack(spacing: 11) {
                     ZStack {
                         Circle()
-                            .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.limeCream : VocaSettingsTheme.controlFill)
+                            .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
                             .frame(width: 22, height: 22)
                         Image(systemName: item.icon)
                             .font(.system(size: 9.5, weight: .bold))
@@ -360,7 +360,7 @@ private struct CapabilityCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(VocaSettingsTheme.limeCream)
+                .fill(VocaSettingsTheme.accent)
                 .frame(width: 30, height: 30)
                 .overlay {
                     Image(systemName: icon)
@@ -390,7 +390,7 @@ struct InstallStateIcon: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(ok ? VocaSettingsTheme.limeCream : VocaSettingsTheme.controlFill)
+                .fill(ok ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
                 .frame(width: 48, height: 48)
             Image(systemName: ok ? "checkmark" : "waveform")
                 .font(.system(size: 18, weight: .bold))
