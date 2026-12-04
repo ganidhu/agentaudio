@@ -263,21 +263,6 @@ struct InjectView: View {
                 }
             }
 
-            if !transcript.isEmpty {
-                SettingsGroup("Speech transcription") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(transcript)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(VocaSettingsTheme.primaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("Transcribed locally with Apple's Speech framework after capture.")
-                            .font(.system(size: 12))
-                            .foregroundStyle(VocaSettingsTheme.secondaryText)
-                    }
-                    .padding(22)
-                }
-            }
-
             ActivityCard()
         }
         .onAppear { syncDevice() }
