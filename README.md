@@ -34,27 +34,6 @@ Do not use the real microphone or speaker for these tests unless explicitly aske
 
 GitHub caveat: GitHub's Copilot cloud agent documentation currently says cloud-agent runners support Ubuntu x64 and Windows x64, but not macOS runners. Use the prompt above with a macOS-capable agent, VM, or machine. Do not assume a standard Copilot cloud-agent session can install or validate this CoreAudio driver. See [Configure the development environment for agents on GitHub Actions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment).
 
-## Status
-
-MacOS-VM-validated MVP. The driver builds as a universal ad-hoc-signed AudioServerPlugIn, multiple devices register as independent duplex virtual devices, and generated-tone loopback audio has been verified end-to-end: output written to one device is captured on that device's input while a second device remains silent.
-
-Current capabilities:
-
-- configurable fleet count, sample rate, and channel count at build time;
-- independent 32-bit float loopback rings per device;
-- device listing with input/output stream counts;
-- prerecorded audio playback through a selected virtual device;
-- generated sine-wave tones and generated macOS speech;
-- WAV recording and simple peak/RMS analysis;
-- a native control-center app using the Voca settings visual language;
-- clean install/uninstall through `make`.
-
-Planned next:
-
-- a persistent configuration file instead of rebuild-time fleet settings;
-- optional directional-only device exposure;
-- signed and notarized installer packages.
-
 ## Prebuilt release
 
 Download the latest `agentaudio-macos-universal.zip` release asset, unzip it, then run:
