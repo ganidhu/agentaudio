@@ -211,7 +211,7 @@ func analyzeFile(_ path: String) throws {
 }
 
 func sayText(_ text: String, voice: String?, rate: String?, deviceName: String) throws {
-    let temp = NSTemporaryDirectory() + "agentaudio-speech.aiff"
+    let temp = NSTemporaryDirectory() + "agentaudio-speech-\(UUID().uuidString).aiff"
     try? FileManager.default.removeItem(atPath: temp)
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/say")
@@ -328,7 +328,7 @@ do {
     case "tone":
         let frequency = args.count > 1 && !args[1].hasPrefix("--") ? (Double(args[1]) ?? 440) : 440
         let seconds = Double(option("--seconds", default: "2")) ?? 2
-        let temp = NSTemporaryDirectory() + "agentaudio-tone.wav"
+        let temp = NSTemporaryDirectory() + "agentaudio-tone-\(UUID().uuidString).wav"
         try writeTone(path: temp, frequency: frequency, seconds: seconds)
         try playFile(temp, deviceName: option("--device", default: "AgentAudio"))
         try? FileManager.default.removeItem(atPath: temp)

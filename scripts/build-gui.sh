@@ -31,4 +31,39 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign --force --sign "${CODESIGN_IDENTITY:--}" "$APP"
-echo "Built $APP"
+STAGE="dist/dmg-staging"
+DMG="dist/AgentAudio-macOS.dmg"
+TOOLS="$STAGE/AgentAudio Tools"
+rm -rf "$STAGE" "$DMG"
+mkdir -p "$STAGE" "$TOOLS/CLI" "$TOOLS/Drivers"
+cp -R "$APP" "$STAGE/AgentAudioControl.app"
+ln -s /Applications "$STAGE/Applications"
+cp agentaudio "$TOOLS/CLI/agentaudio"
+for bundle in dist/*.driver; do [ -d "$bundle" ] && cp -R "$bundle" "$TOOLS/Drivers/"; done
+cat > "$TOOLS/Install or Update AgentAudio.command" <<'TOOL'
+#!/bin/bash
+set -e
+cd "$(dirname "$0")"
+sudo mkdir -p /usr/local/bin /Library/Audio/Plug-Ins/HAL
+sudo cp CLI/agentaudio /usr/local/bin/agentaudio
+sudo chmod 755 /usr/local/bin/agentaudio
+for driver in Drivers/*.driver; do
+  sudo rm -rf "/Library/Audio/Plug-Ins/HAL/$(basename "$driver")"
+  sudo cp -R "$driver" /Library/Audio/Plug-Ins/HAL/
+done
+sudo cp -R ../AgentAudioControl.app /Applications/
+sudo killall coreaudiod 2>/dev/null || true
+echo "AgentAudio installed or updated."
+TOOL
+cat > "$TOOLS/Uninstall AgentAudio.command" <<'TOOL'
+#!/bin/bash
+set -e
+sudo rm -f /usr/local/bin/agentaudio
+sudo rm -rf /Library/Audio/Plug-Ins/HAL/AgentAudio*.driver /Applications/AgentAudioControl.app
+sudo killall coreaudiod 2>/dev/null || true
+echo "AgentAudio uninstalled."
+TOOL
+chmod 755 "$TOOLS"/*.command "$TOOLS/CLI/agentaudio"
+hdiutil create -volname AgentAudio -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+rm -rf "$STAGE"
+echo "Built $APP and $DMG"
