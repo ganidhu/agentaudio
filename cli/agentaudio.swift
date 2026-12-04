@@ -110,6 +110,31 @@ func writeTone(path: String, frequency: Double, seconds: Double, sampleRate: Dou
     try file.write(from: buffer)
 }
 
+func analyzeFile(_ path: String) throws {
+    let file = try AVAudioFile(forReading: URL(fileURLWithPath: path))
+    guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)) else {
+        throw CLIError.message("Could not allocate analysis buffer")
+    }
+    try file.read(into: buffer)
+    let channels = Int(buffer.format.channelCount)
+    let frames = Int(buffer.frameLength)
+    var peak: Float = 0
+    var energy: Float = 0
+    var count = 0
+    if let data = buffer.floatChannelData {
+        for channel in 0..<channels {
+            for frame in 0..<frames {
+                let value = abs(data[channel][frame])
+                peak = max(peak, value)
+                energy += value * value
+                count += 1
+            }
+        }
+    }
+    let rms = count > 0 ? sqrt(energy / Float(count)) : 0
+    print(String(format: "duration=%.3fs peak=%.6f rms=%.6f", Double(frames) / file.processingFormat.sampleRate, peak, rms))
+}
+
 func usage() -> Never {
     print("""
     agentaudio — virtual audio test helper
@@ -118,6 +143,7 @@ func usage() -> Never {
       agentaudio play <audio-file> [--device AgentAudio]
       agentaudio record <output.wav> [--device AgentAudio] [--seconds 5]
       agentaudio tone [frequency] [--seconds 2] [--device AgentAudio]
+      agentaudio analyze <audio-file>
     """)
     exit(0)
 }
@@ -140,6 +166,9 @@ do {
     case "record":
         guard args.count > 1 else { usage() }
         try recordFile(args[1], deviceName: option("--device", default: "AgentAudio"), seconds: Double(option("--seconds", default: "5")) ?? 5)
+    case "analyze":
+        guard args.count > 1 else { usage() }
+        try analyzeFile(args[1])
     case "tone":
         let frequency = args.count > 1 && !args[1].hasPrefix("--") ? (Double(args[1]) ?? 440) : 440
         let seconds = Double(option("--seconds", default: "2")) ?? 2
