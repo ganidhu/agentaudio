@@ -55,7 +55,7 @@ final class WindowConfiguratorView: NSView {
     private let desiredTitlebarHeight: CGFloat = 52
     private var baseTitlebarHeight: CGFloat?
     private var accessoryController: NSTitlebarAccessoryViewController?
-    private var observedWindow: NSWindow?
+    private weak var observedWindow: NSWindow?
     private var windowObservers: [NSObjectProtocol] = []
 
     override func viewDidMoveToWindow() {
