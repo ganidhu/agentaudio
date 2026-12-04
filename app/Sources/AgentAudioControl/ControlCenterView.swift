@@ -211,6 +211,7 @@ struct InjectView: View {
     @AppStorage("injectText") private var text = "Hello, this is an AgentAudio microphone test."
     @State private var selectedDevice = ""
     @State private var frequency = 660
+    @State private var ratePopover = false
     @State private var toneSeconds = 2.0
 
     var body: some View {
@@ -231,9 +232,39 @@ struct InjectView: View {
                         .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
 
                     HStack(spacing: 12) {
-                        Stepper("Rate \(rate) wpm", value: $rate, in: 120...260, step: 10)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(VocaSettingsTheme.secondaryText)
+                        Button {
+                            ratePopover.toggle()
+                        } label: {
+                            HStack(spacing: 7) {
+                                Text("Rate \(rate) wpm")
+                                Image(systemName: "slider.horizontal.2.rectangle.and.arrow.triangle.2.circlepath")
+                                    .font(.system(size: 9, weight: .bold))
+                            }
+                        }
+                        .buttonStyle(VocaSecondaryButtonStyle())
+                        .popover(isPresented: $ratePopover, arrowEdge: .bottom) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Speech rate")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(VocaSettingsTheme.primaryText)
+                                Slider(value: Binding(
+                                    get: { Double(rate) },
+                                    set: { rate = Int($0.rounded()) }
+                                ), in: 120...260, step: 10)
+                                HStack {
+                                    Text("120")
+                                    Spacer()
+                                    Text("\(rate) wpm")
+                                        .font(.system(size: 11, weight: .semibold))
+                                    Spacer()
+                                    Text("260")
+                                }
+                                .font(.system(size: 10))
+                                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                            }
+                            .padding(16)
+                            .frame(width: 240)
+                        }
                         Spacer()
                         Button("Speak through mic") {
                             Task { await model.speak(text, device: selectedDevice, voice: voice, rate: rate) }
