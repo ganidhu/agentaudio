@@ -51,6 +51,7 @@ for driver in Drivers/*.driver; do
   sudo rm -rf "/Library/Audio/Plug-Ins/HAL/$(basename "$driver")"
   sudo cp -R "$driver" /Library/Audio/Plug-Ins/HAL/
 done
+sudo rm -rf /Applications/AgentAudioControl.app
 sudo cp -R ../AgentAudioControl.app /Applications/
 sudo killall coreaudiod 2>/dev/null || true
 echo "AgentAudio installed or updated."
