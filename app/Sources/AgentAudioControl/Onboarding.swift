@@ -1,0 +1,375 @@
+import SwiftUI
+import AppKit
+
+private enum OnboardingStep: Int, CaseIterable, Identifiable {
+    case welcome
+    case install
+    case routing
+    case firstTest
+    case done
+
+    var id: Int { rawValue }
+    var title: String {
+        switch self {
+        case .welcome: return "Welcome"
+        case .install: return "Install"
+        case .routing: return "Routing"
+        case .firstTest: return "First test"
+        case .done: return "Ready"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .welcome: return "waveform"
+        case .install: return "shippingbox"
+        case .routing: return "point.topleft.down.curvedto.point.bottomright.up"
+        case .firstTest: return "checkmark.circle"
+        case .done: return "sparkles"
+        }
+    }
+}
+
+struct OnboardingView: View {
+    @EnvironmentObject private var model: AgentAudioModel
+    @AppStorage("controlCenterOnboardingComplete") private var complete = false
+    @State private var step: OnboardingStep = .welcome
+    @State private var testPassed = false
+    @State private var installAttempted = false
+
+    var body: some View {
+        HStack(spacing: 0) {
+            rail
+            VStack(spacing: 0) {
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                footer
+            }
+            .background(VocaSettingsTheme.canvas)
+        }
+        .background(VocaSettingsTheme.windowShell)
+    }
+
+    private var rail: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 11) {
+                VocaBrandMark(size: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("AgentAudio")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(VocaSettingsTheme.primaryText)
+                    Text("FIRST RUN")
+                        .font(.system(size: 8.5, weight: .bold))
+                        .tracking(1.2)
+                        .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 48)
+            .padding(.bottom, 34)
+
+            ForEach(OnboardingStep.allCases) { item in
+                HStack(spacing: 11) {
+                    ZStack {
+                        Circle()
+                            .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.limeCream : VocaSettingsTheme.controlFill)
+                            .frame(width: 22, height: 22)
+                        Image(systemName: item.icon)
+                            .font(.system(size: 9.5, weight: .bold))
+                            .foregroundStyle(item.rawValue <= step.rawValue ? VocaSettingsTheme.deepBlack : VocaSettingsTheme.secondaryText)
+                    }
+                    Text(item.title)
+                        .font(.system(size: 12.5, weight: item == step ? .semibold : .medium))
+                        .foregroundStyle(item.rawValue <= step.rawValue ? VocaSettingsTheme.primaryText : VocaSettingsTheme.tertiaryText)
+                    Spacer()
+                }
+                .padding(.horizontal, 10)
+                .frame(height: 38)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 18)
+        .frame(width: 242)
+        .background(VocaSettingsTheme.sidebar)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch step {
+        case .welcome: welcome
+        case .install: install
+        case .routing: routing
+        case .firstTest: firstTest
+        case .done: done
+        }
+    }
+
+    private var welcome: some View {
+        OnboardingCard(
+            eyebrow: "WELCOME",
+            title: "A fake audio lab for agents that need real-sounding tests.",
+            subtitle: "AgentAudio creates isolated virtual microphones and speakers, then lets agents speak, play fixtures, capture responses, and verify what actually moved through the audio stack."
+        ) {
+            HeroWaveform()
+        }
+    }
+
+    private var install: some View {
+        OnboardingCard(
+            eyebrow: "STEP 1",
+            title: model.devices.isEmpty ? "Install the virtual device fleet." : "Your virtual devices are live.",
+            subtitle: model.devices.isEmpty
+                ? "The app can install two bundled duplex loopback devices. macOS will ask for administrator approval because CoreAudio drivers live in a system directory."
+                : "CoreAudio can see the AgentAudio fleet. Each device is independent, so injected prompts and captured responses do not bleed into each other."
+        ) {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 14) {
+                    InstallStateIcon(ok: !model.devices.isEmpty)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.devices.isEmpty ? "Not installed yet" : "\(model.devices.count) device\(model.devices.count == 1 ? "" : "s") registered")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(VocaSettingsTheme.primaryText)
+                        Text(model.devices.isEmpty ? "Recommended fleet: AgentAudio 1 and AgentAudio 2" : model.devices.map(\.name).joined(separator: " · "))
+                            .font(.system(size: 12))
+                            .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    }
+                }
+
+                if model.devices.isEmpty {
+                    HStack(spacing: 12) {
+                        Button(installAttempted ? "Try install again" : "Install devices") {
+                            installAttempted = true
+                            Task { _ = await model.installDrivers() }
+                        }
+                        .buttonStyle(VocaKeycapPrimaryButtonStyle())
+                        .disabled(model.isBusy)
+                        Button("Refresh") { Task { await model.refreshDevices() } }
+                            .buttonStyle(VocaSecondaryButtonStyle())
+                    }
+                    Text("Terminal fallback: unzip the release package and run ./scripts/install-prebuilt.sh")
+                        .font(.system(size: 11.5, design: .monospaced))
+                        .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                }
+            }
+        }
+    }
+
+    private var routing: some View {
+        OnboardingCard(
+            eyebrow: "STEP 2",
+            title: "Use one rig for input and another for output.",
+            subtitle: "This is the small mental model that makes AgentAudio powerful: the loop inside each device moves audio forward, while separate devices keep prompts and responses isolated."
+        ) {
+            HStack(spacing: 16) {
+                RoutingCard(icon: "mic.fill", title: "AgentAudio 1", subtitle: "App microphone", detail: "Speak or play prompts into this device.")
+                Image(systemName: "arrow.right")
+                    .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                RoutingCard(icon: "speaker.wave.2.fill", title: "AgentAudio 2", subtitle: "App output", detail: "Record this device to hear only the app response.")
+            }
+        }
+    }
+
+    private var firstTest: some View {
+        OnboardingCard(
+            eyebrow: "STEP 3",
+            title: testPassed ? "Audio made the round trip." : "Prove the loop with one click.",
+            subtitle: testPassed
+                ? "The tone was injected into the virtual output and captured on the virtual input with a clear nonzero signal."
+                : "The test records AgentAudio 1 while playing a calibrated tone through it. It takes about three seconds and does not use your real microphone."
+        ) {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 14) {
+                    InstallStateIcon(ok: testPassed)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(testPassed ? "Loopback verified" : "Ready to self-test")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(VocaSettingsTheme.primaryText)
+                        Text(testPassed ? "Your agents can now inject and capture audio." : "A valid result should show a peak near 0.35.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    }
+                }
+                if !testPassed {
+                    Button("Run first audio test") {
+                        Task {
+                            if let output = await model.runLoopbackTest(device: model.devices.first?.name ?? "AgentAudio 1") {
+                                testPassed = output.contains("peak=0.350000") || output.contains("peak=0.") && !output.contains("peak=0.000000")
+                            }
+                        }
+                    }
+                    .buttonStyle(VocaKeycapPrimaryButtonStyle())
+                    .disabled(model.isBusy || model.devices.isEmpty)
+                }
+            }
+        }
+    }
+
+    private var done: some View {
+        OnboardingCard(
+            eyebrow: "READY",
+            title: "Your audio test bench is set.",
+            subtitle: "Use the main window for interactive control, or let agents drive the same workflows through the agentaudio CLI."
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                OnboardingCommand("agentaudio doctor")
+                OnboardingCommand("agentaudio speak \"hello\" --device \"AgentAudio 1\"")
+                OnboardingCommand("agentaudio record response.wav --device \"AgentAudio 2\" --seconds 8")
+            }
+        }
+    }
+
+    private var footer: some View {
+        HStack(spacing: 12) {
+            if step != .welcome {
+                Button("Back") { previous() }
+                    .buttonStyle(VocaSecondaryButtonStyle())
+            }
+            Spacer()
+            Button(step == .done ? "Open control center" : "Skip setup") {
+                if step == .done { complete = true } else { complete = true }
+            }
+            .buttonStyle(VocaSecondaryButtonStyle())
+            .opacity(step == .done ? 0 : 1)
+            .disabled(step == .done)
+            if step != .done {
+                Button(step == .firstTest ? "Finish" : "Continue") { next() }
+                    .buttonStyle(VocaKeycapPrimaryButtonStyle())
+                    .disabled(step == .install && model.devices.isEmpty)
+            } else {
+                Button("Open control center") { complete = true }
+                    .buttonStyle(VocaKeycapPrimaryButtonStyle())
+            }
+        }
+        .padding(.horizontal, 34)
+        .padding(.vertical, 22)
+        .background(VocaSettingsTheme.canvas)
+    }
+
+    private func next() {
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.88)) {
+            step = OnboardingStep(rawValue: min(step.rawValue + 1, OnboardingStep.done.rawValue)) ?? .done
+        }
+    }
+
+    private func previous() {
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.88)) {
+            step = OnboardingStep(rawValue: max(step.rawValue - 1, 0)) ?? .welcome
+        }
+    }
+}
+
+struct OnboardingCard<Content: View>: View {
+    let eyebrow: String
+    let title: String
+    let subtitle: String
+    let content: Content
+
+    init(eyebrow: String, title: String, subtitle: String, @ViewBuilder content: () -> Content) {
+        self.eyebrow = eyebrow
+        self.title = title
+        self.subtitle = subtitle
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            Text(eyebrow)
+                .font(.system(size: 10, weight: .bold))
+                .tracking(1.4)
+                .foregroundStyle(VocaSettingsTheme.accentText)
+            Text(title)
+                .font(.system(size: 42, weight: .semibold))
+                .tracking(-1.8)
+                .foregroundStyle(VocaSettingsTheme.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(subtitle)
+                .font(.system(size: 15))
+                .foregroundStyle(VocaSettingsTheme.secondaryText)
+                .frame(maxWidth: 650, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            content
+        }
+        .frame(maxWidth: 760, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .padding(.horizontal, 52)
+    }
+}
+
+struct HeroWaveform: View {
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let time = timeline.date.timeIntervalSinceReferenceDate
+            HStack(alignment: .center, spacing: 9) {
+                ForEach(0..<24, id: \.self) { index in
+                    let phase = Double(index) * 0.42
+                    let height = 24 + abs(sin(time * 1.8 + phase)) * 78
+                    Capsule(style: .continuous)
+                        .fill(index.isMultiple(of: 5) ? VocaSettingsTheme.limeCream : VocaSettingsTheme.ironGrey.opacity(0.72))
+                        .frame(width: 8, height: height)
+                        .shadow(color: VocaSettingsTheme.limeCream.opacity(index.isMultiple(of: 5) ? 0.18 : 0), radius: 8)
+                }
+            }
+            .frame(height: 132)
+        }
+    }
+}
+
+struct InstallStateIcon: View {
+    let ok: Bool
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(ok ? VocaSettingsTheme.limeCream : VocaSettingsTheme.controlFill)
+                .frame(width: 48, height: 48)
+            Image(systemName: ok ? "checkmark" : "waveform")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(ok ? VocaSettingsTheme.deepBlack : VocaSettingsTheme.secondaryText)
+        }
+        .overlay { Circle().stroke(VocaSettingsTheme.border, lineWidth: 1) }
+    }
+}
+
+struct RoutingCard: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(VocaSettingsTheme.accentText)
+            Text(title)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(VocaSettingsTheme.primaryText)
+            Text(subtitle.uppercased())
+                .font(.system(size: 9, weight: .bold))
+                .tracking(1)
+                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+            Text(detail)
+                .font(.system(size: 12))
+                .foregroundStyle(VocaSettingsTheme.secondaryText)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(VocaSettingsTheme.card))
+        .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+    }
+}
+
+struct OnboardingCommand: View {
+    let command: String
+
+    init(_ command: String) { self.command = command }
+
+    var body: some View {
+        Text(command)
+            .font(.system(size: 12, design: .monospaced))
+            .foregroundStyle(VocaSettingsTheme.primaryText)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(VocaSettingsTheme.controlFill))
+            .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+    }
+}

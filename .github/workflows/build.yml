@@ -17,6 +17,7 @@ jobs:
           name: agentaudio-build
           path: |
             dist/*.driver
+            dist/AgentAudioControl.app
             agentaudio
             scripts/*.sh
             README.md
