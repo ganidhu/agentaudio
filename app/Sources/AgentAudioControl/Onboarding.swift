@@ -120,7 +120,7 @@ struct OnboardingView: View {
     private var install: some View {
         OnboardingCard(
             eyebrow: "STEP 1",
-            title: model.devices.isEmpty ? "Install the virtual device fleet." : "Your virtual devices are live.",
+            title: model.devices.isEmpty ? "Install the CLI and virtual device fleet." : "Your virtual devices are live.",
             subtitle: model.devices.isEmpty
                 ? "The app can install two bundled duplex loopback devices. macOS will ask for administrator approval because CoreAudio drivers live in a system directory."
                 : "CoreAudio can see the AgentAudio fleet. Each device is independent, so injected prompts and captured responses do not bleed into each other."

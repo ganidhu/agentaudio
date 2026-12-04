@@ -383,7 +383,7 @@ struct DevicesView: View {
                         Text("Install the bundled virtual driver fleet, then refresh this panel.")
                             .font(.system(size: 12.5))
                             .foregroundStyle(VocaSettingsTheme.secondaryText)
-                        Button("Install devices") { Task { _ = await model.installDrivers() } }
+                        Button("Install CLI + devices") { Task { _ = await model.installDrivers() } }
                             .buttonStyle(VocaKeycapPrimaryButtonStyle())
                             .disabled(model.isBusy)
                     }
