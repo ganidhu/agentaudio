@@ -211,7 +211,7 @@ private func makeInterface() -> AudioServerPlugInDriverInterface {
         },
         BeginIOOperation: { _, _, _, _, _, _ in noErr },
         DoIOOperation: { (_, _, _, _, opID, frameSize, cycleInfo, ioMainBuffer, _) in
-            guard let cycleInfo, let buf = ioMainBuffer else { return noErr }
+            guard let buf = ioMainBuffer else { return noErr }
             agentAudioIO(opID: opID, frameSize: frameSize, cycleInfo: cycleInfo.pointee, buffer: buf)
             return noErr
         },
