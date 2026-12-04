@@ -309,6 +309,8 @@ func printCommands() {
         agentaudio                         interactive menu
         agentaudio --about                 project summary
         agentaudio --version               print version
+        agentaudio --update                open latest DMG updater
+        agentaudio --uninstall             open latest DMG uninstaller
     """)
 }
 
