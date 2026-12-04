@@ -4,6 +4,36 @@ Configurable virtual audio devices for testing voice agents and audio apps on ma
 
 AgentAudio is a userspace CoreAudio HAL plug-in, not a kernel extension. Its first device is a 48 kHz stereo loopback: audio played into the virtual speaker appears on the virtual microphone. That means an agent can inject speech or generated tones into an app under test, and can record what the app sends to the virtual output.
 
+## Paste this into a macOS agent
+
+Use this prompt when you want another agent to install and validate AgentAudio on a Mac:
+
+```text
+Set up AgentAudio on this Mac for virtual audio testing.
+
+1. Create a temporary directory and download the latest release asset:
+   https://github.com/ganidhu/agentaudio/releases/latest/download/agentaudio-macos-universal.zip
+2. Unzip it there and run ./scripts/install-prebuilt.sh. This installs virtual audio drivers, the agentaudio CLI, and AgentAudioControl.app; administrator approval is expected.
+3. Verify installation with:
+   agentaudio doctor
+   agentaudio list
+4. Use two isolated rigs when testing voice/audio apps:
+   - app microphone/input: AgentAudio 1
+   - app speaker/output: AgentAudio 2
+5. Inject test speech or audio into the app microphone with:
+   agentaudio speak "hello microphone test" --device "AgentAudio 1"
+   agentaudio play prompt.wav --device "AgentAudio 1"
+6. Capture the app response with:
+   agentaudio record response.wav --device "AgentAudio 2" --seconds 8
+   agentaudio analyze response.wav
+7. Before claiming setup works, run a loopback smoke test and report the measured peak/RMS:
+   ./scripts/loopback-test.sh "AgentAudio 1"
+
+Do not use the real microphone or speaker for these tests unless explicitly asked.
+```
+
+GitHub caveat: GitHub's Copilot cloud agent documentation currently says cloud-agent runners support Ubuntu x64 and Windows x64, but not macOS runners. Use the prompt above with a macOS-capable agent, VM, or machine. Do not assume a standard Copilot cloud-agent session can install or validate this CoreAudio driver. See [Configure the development environment for agents on GitHub Actions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment).
+
 ## Status
 
 MacOS-VM-validated MVP. The driver builds as a universal ad-hoc-signed AudioServerPlugIn, multiple devices register as independent duplex virtual devices, and generated-tone loopback audio has been verified end-to-end: output written to one device is captured on that device's input while a second device remains silent.

@@ -106,8 +106,8 @@ struct OnboardingView: View {
     private var welcome: some View {
         OnboardingCard(
             eyebrow: "WELCOME",
-            title: "A fake audio lab for agents that need real-sounding tests.",
-            subtitle: "AgentAudio creates isolated virtual microphones and speakers, then lets agents speak, play fixtures, capture responses, and verify what actually moved through the audio stack."
+            title: "A virtual audio lab for agents\nthat need actual audio tests.",
+            subtitle: "AgentAudio creates isolated virtual microphones and speakers, so agents can speak, play fixtures, capture responses, and verify real audio behavior end to end."
         ) {
             HeroWaveform()
         }
