@@ -300,6 +300,7 @@ struct InjectView: View {
         .onChange(of: model.devices) { _, _ in syncDevice() }
     }
 
+    @ViewBuilder
     private var devicePicker: some View {
         if model.devices.isEmpty {
             HStack(spacing: 8) {
