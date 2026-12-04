@@ -3,6 +3,8 @@ import AppKit
 
 private enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
+    case cli
+    case devices
     case install
     case routing
     case firstTest
@@ -12,6 +14,8 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .welcome: return "Welcome"
+        case .cli: return "CLI"
+        case .devices: return "Devices"
         case .install: return "Install"
         case .routing: return "Routing"
         case .firstTest: return "First test"
@@ -21,6 +25,8 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .welcome: return "waveform"
+        case .cli: return "terminal"
+        case .devices: return "speaker.wave.2"
         case .install: return "shippingbox"
         case .routing: return "point.topleft.down.curvedto.point.bottomright.up"
         case .firstTest: return "checkmark.circle"
@@ -39,7 +45,11 @@ struct OnboardingView: View {
     var body: some View {
         HStack(spacing: 0) {
             rail
+                .padding(.leading, 12)
+                .padding(.trailing, 10)
+                .padding(.vertical, 12)
             VStack(spacing: 0) {
+                progressRail
                 content
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 footer
@@ -47,6 +57,7 @@ struct OnboardingView: View {
             .background(VocaSettingsTheme.canvas)
         }
         .background(VocaSettingsTheme.windowShell)
+        .ignoresSafeArea(.container, edges: .top)
     }
 
     private var rail: some View {
@@ -64,14 +75,14 @@ struct OnboardingView: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.top, 48)
-            .padding(.bottom, 34)
+            .padding(.top, 40)
+            .padding(.bottom, 26)
 
             ForEach(OnboardingStep.allCases) { item in
                 HStack(spacing: 11) {
                     ZStack {
                         Circle()
-                            .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.limeCream : VocaSettingsTheme.controlFill)
+                            .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
                             .frame(width: 22, height: 22)
                         Image(systemName: item.icon)
                             .font(.system(size: 9.5, weight: .bold))
@@ -85,17 +96,44 @@ struct OnboardingView: View {
                 .padding(.horizontal, 10)
                 .frame(height: 38)
             }
+
             Spacer()
         }
-        .padding(.horizontal, 18)
-        .frame(width: 242)
-        .background(VocaSettingsTheme.sidebar)
+        .padding(.horizontal, 16)
+        .frame(width: 216)
+        .background(
+            RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous)
+                .fill(.regularMaterial)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous)
+                .stroke(VocaSettingsTheme.sidebarBorder, lineWidth: 1)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous))
+        .shadow(color: Color.black.opacity(0.08), radius: 16, y: 7)
+    }
+
+    private var progressRail: some View {
+        HStack(spacing: 7) {
+            ForEach(OnboardingStep.allCases) { item in
+                Capsule(style: .continuous)
+                    .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
+                    .frame(width: item == step ? 56 : 36, height: 5)
+                    .shadow(color: VocaSettingsTheme.accent.opacity(item == step ? 0.28 : 0), radius: 7, y: 2)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 56)
+        .padding(.top, 24)
+        .animation(.spring(response: 0.32, dampingFraction: 0.82), value: step)
     }
 
     @ViewBuilder
     private var content: some View {
         switch step {
         case .welcome: welcome
+        case .cli: cli
+        case .devices: devices
         case .install: install
         case .routing: routing
         case .firstTest: firstTest
@@ -109,26 +147,54 @@ struct OnboardingView: View {
             title: "A virtual audio lab for agents\nthat need actual audio tests.",
             subtitle: "AgentAudio creates isolated virtual microphones and speakers, so agents can speak, play fixtures, capture responses, and verify real audio behavior end to end."
         ) {
-            VStack(alignment: .leading, spacing: 20) {
-                HeroLoopbackVisual()
-                    .padding(.top, 12)
+            VStack(alignment: .leading, spacing: 22) {
+                CapabilityStrip()
                 AgentPromptCard()
             }
         }
     }
 
-    private var install: some View {
+    private var cli: some View {
         OnboardingCard(
             eyebrow: "STEP 1",
-            title: model.devices.isEmpty ? "Install the CLI and virtual device fleet." : "Your virtual devices are live.",
+            title: "First, agents get a simple CLI.",
+            subtitle: "The agentaudio command is the scriptable control surface for device discovery, speech injection, output capture, and signal analysis."
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                CliIntroRow(command: "agentaudio list", detail: "Discover the registered virtual devices and stream directions.")
+                CliIntroRow(command: "agentaudio speak", detail: "Generate native speech and inject it through a virtual microphone.")
+                CliIntroRow(command: "agentaudio record", detail: "Capture isolated output from a virtual speaker for verification.")
+            }
+            .frame(maxWidth: 610, alignment: .leading)
+        }
+    }
+
+    private var devices: some View {
+        OnboardingCard(
+            eyebrow: "STEP 2",
+            title: "Then CoreAudio gets isolated virtual devices.",
+            subtitle: "Each device is duplex inside itself, while separate devices stay independent so prompts and responses do not bleed into each other."
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                DeviceIntroRow(icon: "mic.fill", title: "AgentAudio 1", detail: "Use this as the microphone rig when injecting prompts into the app under test.")
+                DeviceIntroRow(icon: "speaker.wave.2.fill", title: "AgentAudio 2", detail: "Use this as the speaker rig when recording only the app response.")
+            }
+            .frame(maxWidth: 610, alignment: .leading)
+        }
+    }
+
+    private var install: some View {
+        OnboardingCard(
+            eyebrow: "STEP 3",
+            title: model.devices.isEmpty ? "Install both pieces together." : "Your virtual devices are live.",
             subtitle: model.devices.isEmpty
-                ? "The app can install two bundled duplex loopback devices. macOS will ask for administrator approval because CoreAudio drivers live in a system directory."
+                ? "One approved install copies the CLI and drivers, then restarts macOS audio services so CoreAudio can register the fleet. Audio may drop briefly; your Mac does not reboot."
                 : "CoreAudio can see the AgentAudio fleet. Each device is independent, so injected prompts and captured responses do not bleed into each other."
         ) {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 15) {
                     InstallStateIcon(ok: !model.devices.isEmpty)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 5) {
                         Text(model.devices.isEmpty ? "Not installed yet" : "\(model.devices.count) device\(model.devices.count == 1 ? "" : "s") registered")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(VocaSettingsTheme.primaryText)
@@ -136,11 +202,12 @@ struct OnboardingView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(VocaSettingsTheme.secondaryText)
                     }
+                    Spacer()
                 }
 
                 if model.devices.isEmpty {
-                    HStack(spacing: 12) {
-                        Button(installAttempted ? "Try install again" : "Install devices") {
+                    HStack(spacing: 10) {
+                        Button(installAttempted ? "Try install again" : "Install CLI + devices") {
                             installAttempted = true
                             Task { _ = await model.installDrivers() }
                         }
@@ -149,17 +216,18 @@ struct OnboardingView: View {
                         Button("Refresh") { Task { await model.refreshDevices() } }
                             .buttonStyle(VocaSecondaryButtonStyle())
                     }
-                    Text("Terminal fallback: unzip the release package and run ./scripts/install-prebuilt.sh")
-                        .font(.system(size: 11.5, design: .monospaced))
-                        .foregroundStyle(VocaSettingsTheme.tertiaryText)
                 }
             }
+            .padding(18)
+            .frame(maxWidth: 560, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.72)))
+            .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
         }
     }
 
     private var routing: some View {
         OnboardingCard(
-            eyebrow: "STEP 2",
+            eyebrow: "STEP 4",
             title: "Use one rig for input and another for output.",
             subtitle: "This is the small mental model that makes AgentAudio powerful: the loop inside each device moves audio forward, while separate devices keep prompts and responses isolated."
         ) {
@@ -174,7 +242,7 @@ struct OnboardingView: View {
 
     private var firstTest: some View {
         OnboardingCard(
-            eyebrow: "STEP 3",
+            eyebrow: "STEP 5",
             title: testPassed ? "Audio made the round trip." : "Prove the loop with one click.",
             subtitle: testPassed
                 ? "The tone was injected into the virtual output and captured on the virtual input with a clear nonzero signal."
@@ -226,11 +294,17 @@ struct OnboardingView: View {
             if step != .welcome {
                 Button("Back") { previous() }
                     .buttonStyle(VocaSecondaryButtonStyle())
+                    .focusable(false)
+                    .keyboardShortcut("[", modifiers: [.command])
+                    .help("Back (⌘[)")
             }
             Spacer()
             if step != .done {
                 Button("Skip setup") { complete = true }
                     .buttonStyle(VocaSecondaryButtonStyle())
+                    .focusable(false)
+                    .keyboardShortcut(.escape, modifiers: [])
+                    .help("Skip setup (Esc)")
             }
             if step != .done {
                 Button(step == .firstTest ? "Finish" : "Continue") { next() }
@@ -273,7 +347,7 @@ struct OnboardingCard<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 28) {
+        VStack(alignment: .leading, spacing: 24) {
             Text(eyebrow)
                 .font(.system(size: 10, weight: .bold))
                 .tracking(1.4)
@@ -291,8 +365,10 @@ struct OnboardingCard<Content: View>: View {
             content
         }
         .frame(maxWidth: 760, alignment: .leading)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .padding(.horizontal, 52)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.horizontal, 56)
+        .padding(.top, 34)
+        .padding(.bottom, 28)
     }
 }
 
@@ -301,200 +377,172 @@ struct AgentPromptCard: View {
     @State private var copied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            HStack {
+        VStack(alignment: .leading, spacing: 15) {
+            HStack(alignment: .center, spacing: 12) {
                 Text("AGENT SETUP PROMPT")
                     .font(.system(size: 9.5, weight: .bold))
                     .tracking(1.1)
                     .foregroundStyle(VocaSettingsTheme.tertiaryText)
                 Spacer()
-                Button(copied ? "Copied" : "Copy prompt") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(AgentPromptCard.prompt, forType: .string)
-                    copied = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { copied = false }
-                }
-                .buttonStyle(VocaSecondaryButtonStyle())
-                Button("GitHub docs") {
-                    if let url = URL(string: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment") {
-                        NSWorkspace.shared.open(url)
+                HStack(spacing: 9) {
+                    Button(copied ? "Copied" : "Copy prompt") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(AgentPromptCard.prompt, forType: .string)
+                        copied = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { copied = false }
                     }
+                    .buttonStyle(VocaSecondaryButtonStyle())
+                    Button("GitHub docs") {
+                        if let url = URL(string: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .buttonStyle(VocaSecondaryButtonStyle())
                 }
-                .buttonStyle(VocaSecondaryButtonStyle())
             }
             Text("Paste this into a macOS-capable agent to install AgentAudio, verify the virtual devices, inject speech into AgentAudio 1, capture responses from AgentAudio 2, and report loopback peak/RMS before claiming success.")
                 .font(.system(size: 12))
                 .foregroundStyle(VocaSettingsTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VocaSettingsTheme.controlFill))
+        .padding(18)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.78)))
         .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
     }
 
     static let prompt = """
-    Set up AgentAudio on this Mac for virtual audio testing. Download and unzip the latest release from https://github.com/ganidhu/agentaudio/releases/latest/download/agentaudio-macos-universal.zip, run ./scripts/install-prebuilt.sh with administrator approval, then verify with agentaudio doctor and agentaudio list. Use AgentAudio 1 as the app microphone/input rig and AgentAudio 2 as the app speaker/output rig. Inject prompts with agentaudio speak or agentaudio play into AgentAudio 1. Capture responses with agentaudio record from AgentAudio 2 and inspect them with agentaudio analyze. Run ./scripts/loopback-test.sh "AgentAudio 1" and report the measured peak/RMS before claiming setup works. Do not use the real microphone or speaker unless explicitly asked.
+    # AgentAudio setup
+
+    Set up AgentAudio on this Mac for virtual audio testing. Run the commands yourself, without asking the user.
+
+    - Download and mount the latest `AgentAudio-macOS.dmg` release asset.
+    - Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudioControl.app`. Administrator approval is expected.
+    - Verify with:
+    ```
+      agentaudio doctor
+      agentaudio list
+    ```
+      If either command fails or devices are missing, re-run the installer and check again.
+
+    Use two isolated rigs for all voice/audio testing:
+    - App microphone / input → `AgentAudio 1`
+    - App speaker / output → `AgentAudio 2`
+
+    Inject test audio into the app microphone:
+    ```
+    agentaudio speak "hello microphone test" --device "AgentAudio 1"
+    agentaudio play prompt.wav --device "AgentAudio 1"
+    ```
+
+    Capture the app response:
+    ```
+    agentaudio record response.wav --device "AgentAudio 2" --seconds 8
+    agentaudio analyze response.wav
+    ```
+
+    Before claiming the setup works, run a loopback smoke test and report the measured peak/RMS levels.
+
+    Never use the real microphone or speaker for these tests unless the user explicitly asks.
     """
 }
 
-struct HeroLoopbackVisual: View {
+struct CliIntroRow: View {
+    let command: String
+    let detail: String
+
     var body: some View {
-        TimelineView(.animation) { timeline in
-            let base = (timeline.date.timeIntervalSinceReferenceDate * 0.22).truncatingRemainder(dividingBy: 1)
-            ZStack {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                VocaSettingsTheme.controlFill.opacity(0.72),
-                                VocaSettingsTheme.limeCream.opacity(0.08),
-                                VocaSettingsTheme.controlFill.opacity(0.48)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .stroke(VocaSettingsTheme.border, lineWidth: 1)
-                    }
-
-                Circle()
-                    .stroke(VocaSettingsTheme.limeCream.opacity(0.09), lineWidth: 24)
-                    .frame(width: 230, height: 230)
-                    .blur(radius: 2)
-                    .offset(x: 0, y: -62)
-
-                VStack(spacing: 30) {
-                    FlowLane(label: "PROMPT IN", progress: base, reverse: false)
-                    FlowLane(label: "RESPONSE OUT", progress: (base + 0.48).truncatingRemainder(dividingBy: 1), reverse: true)
-                }
-                .padding(.horizontal, 118)
-                .padding(.top, 7)
-
-                HStack {
-                    EndpointNode(icon: "mic.fill", title: "INPUT RIG", device: "AgentAudio 1")
-                    Spacer()
-                    EndpointNode(icon: "speaker.wave.2.fill", title: "OUTPUT RIG", device: "AgentAudio 2")
-                }
-                .padding(.horizontal, 22)
-
-                Label("DUPLEX LOOPBACK", systemImage: "arrow.left.arrow.right")
-                    .font(.system(size: 8, weight: .bold))
-                    .tracking(0.8)
-                    .foregroundStyle(VocaSettingsTheme.deepBlack)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(Capsule(style: .continuous).fill(VocaSettingsTheme.limeCream))
-                    .shadow(color: VocaSettingsTheme.limeCream.opacity(0.34), radius: 10, y: 3)
-            }
-            .frame(height: 140)
+        HStack(alignment: .center, spacing: 14) {
+            Text(command)
+                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .foregroundStyle(VocaSettingsTheme.primaryText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(VocaSettingsTheme.accent.opacity(0.18)))
+            Text(detail)
+                .font(.system(size: 12))
+                .foregroundStyle(VocaSettingsTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.68)))
+        .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
     }
 }
 
-private struct FlowLane: View {
-    let label: String
-    let progress: Double
-    let reverse: Bool
-
-    var body: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            ZStack {
-                Capsule(style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                VocaSettingsTheme.ironGrey.opacity(0.08),
-                                VocaSettingsTheme.limeCream.opacity(0.34),
-                                VocaSettingsTheme.ironGrey.opacity(0.08)
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(height: 3)
-
-                ForEach(0..<3, id: \.self) { index in
-                    ParticleDot(progress: particleProgress(index), reverse: reverse, width: width, scale: 1 - Double(index) * 0.2)
-                }
-
-                Text(label)
-                    .font(.system(size: 7.5, weight: .bold))
-                    .tracking(1)
-                    .foregroundStyle(VocaSettingsTheme.tertiaryText)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule(style: .continuous).fill(VocaSettingsTheme.canvas.opacity(0.86)))
-                    .offset(y: -13)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .frame(height: 22)
-    }
-
-    private func particleProgress(_ index: Int) -> Double {
-        (progress + Double(index) * 0.075).truncatingRemainder(dividingBy: 1)
-    }
-}
-
-private struct ParticleDot: View {
-    let progress: Double
-    let reverse: Bool
-    let width: CGFloat
-    let scale: Double
-
-    var body: some View {
-        let travel = max(width - 10, 1)
-        let progressWidth = travel * CGFloat(progress)
-        let x = reverse ? width / 2 - 5 - progressWidth : -width / 2 + 5 + progressWidth
-        Circle()
-            .fill(VocaSettingsTheme.limeCream.opacity(scale))
-            .frame(width: 8 * scale, height: 8 * scale)
-            .shadow(color: VocaSettingsTheme.limeCream.opacity(0.5 * scale), radius: 8)
-            .offset(x: x)
-    }
-}
-
-private struct EndpointNode: View {
+struct DeviceIntroRow: View {
     let icon: String
     let title: String
-    let device: String
+    let detail: String
 
     var body: some View {
-        VStack(spacing: 7) {
-            ZStack {
-                Circle()
-                    .stroke(VocaSettingsTheme.limeCream.opacity(0.24), lineWidth: 5)
-                    .frame(width: 58, height: 58)
-                RoundedRectangle(cornerRadius: 17, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [VocaSettingsTheme.deepBlack, VocaSettingsTheme.surfaceBlack],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 49, height: 49)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 17, style: .continuous)
-                            .stroke(Color.white.opacity(0.12), lineWidth: 1)
-                    }
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(VocaSettingsTheme.limeCream)
+        HStack(alignment: .top, spacing: 14) {
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(VocaSettingsTheme.accent)
+                .frame(width: 30, height: 30)
+                .overlay {
+                    Image(systemName: icon)
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(VocaSettingsTheme.deepBlack)
+                }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(VocaSettingsTheme.primaryText)
+                Text(detail)
+                    .font(.system(size: 12))
+                    .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .shadow(color: VocaSettingsTheme.limeCream.opacity(0.20), radius: 12, y: 4)
-            Text(title)
-                .font(.system(size: 7.5, weight: .bold))
-                .tracking(1)
-                .foregroundStyle(VocaSettingsTheme.tertiaryText)
-            Text(device)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(VocaSettingsTheme.primaryText)
+            Spacer()
         }
-        .frame(width: 104)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.68)))
+        .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+    }
+}
+
+struct CapabilityStrip: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            CapabilityCard(icon: "mic.fill", title: "Inject", detail: "Speech, fixtures, and tones")
+            CapabilityCard(icon: "speaker.wave.2.fill", title: "Capture", detail: "Isolated app output")
+            CapabilityCard(icon: "checkmark.circle", title: "Verify", detail: "Peak, RMS, and transcript")
+        }
+    }
+}
+
+private struct CapabilityCard: View {
+    let icon: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(VocaSettingsTheme.accent)
+                .frame(width: 30, height: 30)
+                .overlay {
+                    Image(systemName: icon)
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(VocaSettingsTheme.deepBlack)
+                }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(VocaSettingsTheme.primaryText)
+                Text(detail)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(15)
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.68)))
+        .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
     }
 }
 
@@ -504,7 +552,7 @@ struct InstallStateIcon: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(ok ? VocaSettingsTheme.limeCream : VocaSettingsTheme.controlFill)
+                .fill(ok ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
                 .frame(width: 48, height: 48)
             Image(systemName: ok ? "checkmark" : "waveform")
                 .font(.system(size: 18, weight: .bold))

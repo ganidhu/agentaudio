@@ -30,11 +30,15 @@ struct ControlCenterView: View {
     var body: some View {
         HStack(spacing: 0) {
             ControlSidebar(selection: $page)
+                .padding(.leading, 12)
+                .padding(.trailing, 10)
+                .padding(.vertical, 12)
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(VocaSettingsTheme.canvas)
         }
         .background(VocaSettingsTheme.windowShell)
+        .ignoresSafeArea(.container, edges: .top)
     }
 
     @ViewBuilder
@@ -64,16 +68,12 @@ struct ControlSidebar: View {
                         .font(.system(size: 14.5, weight: .semibold))
                         .tracking(-0.2)
                         .foregroundStyle(VocaSettingsTheme.primaryText)
-                    Text("CONTROL CENTER")
-                        .font(.system(size: 8.5, weight: .bold))
-                        .tracking(1.25)
-                        .foregroundStyle(VocaSettingsTheme.tertiaryText)
                 }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
-            .padding(.top, 48)
-            .padding(.bottom, 28)
+            .padding(.top, 40)
+            .padding(.bottom, 20)
 
             sidebarGroup("WORK", pages: [.dashboard, .inject, .capture])
             sidebarGroup("AUDIO", pages: [.devices, .tests])
@@ -82,10 +82,19 @@ struct ControlSidebar: View {
             sidebarButton(.settings)
                 .padding(.bottom, 18)
         }
-        .padding(.horizontal, 16)
-        .frame(width: 236)
+        .padding(.horizontal, 14)
+        .frame(width: 216)
         .frame(maxHeight: .infinity, alignment: .topLeading)
-        .background(VocaSettingsTheme.sidebar)
+        .background(
+            RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous)
+                .fill(.regularMaterial)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous)
+                .stroke(VocaSettingsTheme.sidebarBorder, lineWidth: 1)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: VocaSettingsTheme.islandCornerRadius, style: .continuous))
+        .shadow(color: Color.black.opacity(0.08), radius: 16, y: 7)
     }
 
     private func sidebarGroup(_ label: String, pages: [ControlPage]) -> some View {
@@ -149,7 +158,7 @@ struct DashboardView: View {
     @EnvironmentObject private var model: AgentAudioModel
 
     var body: some View {
-        SettingsPage(title: "Dashboard", subtitle: "A live control deck for virtual microphones, virtual speakers, and agent audio tests.") {
+        SettingsPage(title: "Dashboard", subtitle: "") {
             HStack(spacing: 18) {
                 MetricCard(title: "Virtual devices", value: "\(model.devices.count)", icon: "hifispeaker.2.fill")
                 MetricCard(title: "Input streams", value: "\(model.devices.reduce(0) { $0 + $1.inputs })", icon: "mic.fill")
@@ -182,13 +191,13 @@ struct MetricCard: View {
     let icon: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(VocaSettingsTheme.accentText)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(VocaSettingsTheme.primaryText)
             Spacer()
             Text(value)
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 32, weight: .bold))
                 .tracking(-1)
                 .foregroundStyle(VocaSettingsTheme.primaryText)
             Text(title.uppercased())
@@ -196,8 +205,9 @@ struct MetricCard: View {
                 .tracking(1)
                 .foregroundStyle(VocaSettingsTheme.tertiaryText)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(VocaSettingsTheme.card))
         .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
         .shadow(color: VocaSettingsTheme.cardShadow.opacity(0.5), radius: 16, y: 8)
@@ -211,6 +221,7 @@ struct InjectView: View {
     @AppStorage("injectText") private var text = "Hello, this is an AgentAudio microphone test."
     @State private var selectedDevice = ""
     @State private var frequency = 660
+    @State private var ratePopover = false
     @State private var toneSeconds = 2.0
 
     var body: some View {
@@ -231,9 +242,39 @@ struct InjectView: View {
                         .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
 
                     HStack(spacing: 12) {
-                        Stepper("Rate \(rate) wpm", value: $rate, in: 120...260, step: 10)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(VocaSettingsTheme.secondaryText)
+                        Button {
+                            ratePopover.toggle()
+                        } label: {
+                            HStack(spacing: 7) {
+                                Text("Rate \(rate) wpm")
+                                Image(systemName: "chevron.down")
+                                    .font(.system(size: 9, weight: .bold))
+                            }
+                        }
+                        .buttonStyle(VocaSecondaryButtonStyle())
+                        .popover(isPresented: $ratePopover, arrowEdge: .bottom) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Speech rate")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(VocaSettingsTheme.primaryText)
+                                Slider(value: Binding(
+                                    get: { Double(rate) },
+                                    set: { rate = Int($0.rounded()) }
+                                ), in: 120...260, step: 10)
+                                HStack {
+                                    Text("120")
+                                    Spacer()
+                                    Text("\(rate) wpm")
+                                        .font(.system(size: 11, weight: .semibold))
+                                    Spacer()
+                                    Text("260")
+                                }
+                                .font(.system(size: 10))
+                                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                            }
+                            .padding(16)
+                            .frame(width: 240)
+                        }
                         Spacer()
                         Button("Speak through mic") {
                             Task { await model.speak(text, device: selectedDevice, voice: voice, rate: rate) }
@@ -269,8 +310,25 @@ struct InjectView: View {
         .onChange(of: model.devices) { _, _ in syncDevice() }
     }
 
+    @ViewBuilder
     private var devicePicker: some View {
-        VocaMenuPicker(options: model.devices.map(\.name), selection: $selectedDevice, width: 178) { $0 }
+        if model.devices.isEmpty {
+            HStack(spacing: 8) {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 10, weight: .bold))
+                Text("No devices installed")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(VocaSettingsTheme.tertiaryText)
+            .padding(.horizontal, 11)
+            .frame(width: 178, height: 31)
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(VocaSettingsTheme.controlFill))
+            .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+        } else {
+            VocaMenuPicker(options: model.devices.map(\.name), selection: $selectedDevice, width: 178) { $0 }
+        }
     }
 
     private func syncDevice() {
@@ -299,7 +357,17 @@ struct CaptureView: View {
             SettingsGroup("Record output") {
                 VStack(alignment: .leading, spacing: 17) {
                     HStack(spacing: 12) {
-                        VocaMenuPicker(options: model.devices.map(\.name), selection: $selectedDevice, width: 178) { $0 }
+                        if model.devices.isEmpty {
+                            Text("No devices installed")
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                                .padding(.horizontal, 11)
+                                .frame(width: 178, height: 31)
+                                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(VocaSettingsTheme.controlFill))
+                                .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+                        } else {
+                            VocaMenuPicker(options: model.devices.map(\.name), selection: $selectedDevice, width: 178) { $0 }
+                        }
                         Stepper("\(Int(seconds)) seconds", value: $seconds, in: 2...30, step: 1)
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(VocaSettingsTheme.secondaryText)
@@ -404,6 +472,8 @@ struct DevicesView: View {
                 SettingsDivider()
                 SettingsRow(icon: "speaker.wave.2", title: "Speaker rig", subtitle: "Set the app under test output to AgentAudio 2. Record this device to capture only the app response.") { EmptyView() }
             }
+
+            ActivityCard()
         }
     }
 }
@@ -491,37 +561,162 @@ struct ControlSettingsView: View {
                         .buttonStyle(VocaSecondaryButtonStyle())
                 }
             }
+
+            ActivityCard()
         }
     }
 }
 
 struct ActivityCard: View {
     @EnvironmentObject private var model: AgentAudioModel
+    @State private var expanded = false
+    @State private var detailVisible = false
+
+    private let detailMaxHeight: CGFloat = 420
 
     var body: some View {
         SettingsGroup("Activity") {
-            VStack(alignment: .leading, spacing: 10) {
-                if let error = model.lastError {
-                    Label(error, systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if model.activity.isEmpty {
-                    Text("No activity yet")
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(VocaSettingsTheme.tertiaryText)
-                } else {
-                    ForEach(Array(model.activity.prefix(5).enumerated()), id: \.offset) { _, item in
-                        Text(item)
-                            .font(.system(size: 11.5))
-                            .foregroundStyle(VocaSettingsTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                Button {
+                    toggle()
+                } label: {
+                    HStack(spacing: 11) {
+                        Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 9.5, weight: .bold))
+                            .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                            .frame(width: 12)
+                        Circle()
+                            .fill(model.lastError == nil ? VocaSettingsTheme.accent : Color.orange)
+                            .frame(width: 7, height: 7)
+                        Text(summary)
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(model.lastError == nil ? VocaSettingsTheme.secondaryText : VocaSettingsTheme.primaryText)
+                            .lineLimit(1)
+                        Spacer()
+                        if !model.activity.isEmpty {
+                            Text("\(model.activity.count)")
+                                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(Capsule(style: .continuous).fill(VocaSettingsTheme.controlFill))
+                        }
                     }
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 15)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    Divider()
+                        .overlay(VocaSettingsTheme.divider)
+                        .padding(.horizontal, 18)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let error = model.lastError {
+                            ActivityRow(icon: "exclamationmark.triangle.fill", tint: .orange, text: concise(error))
+                        }
+                        if model.activity.isEmpty && model.lastError == nil {
+                            Text("No activity yet")
+                                .font(.system(size: 12.5))
+                                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 16)
+                        } else {
+                            ForEach(Array(model.activity.prefix(5).enumerated()), id: \.offset) { index, item in
+                                if index > 0 || model.lastError != nil {
+                                    Divider()
+                                        .overlay(VocaSettingsTheme.divider.opacity(0.65))
+                                        .padding(.leading, 48)
+                                }
+                                ActivityRow(
+                                    icon: icon(for: item),
+                                    tint: tint(for: item),
+                                    text: concise(item)
+                                )
+                            }
+                        }
+                    }
+                    .padding(.bottom, 5)
+                }
+                .frame(maxWidth: .infinity, maxHeight: expanded ? detailMaxHeight : 0, alignment: .top)
+                .clipped()
+                .opacity(detailVisible ? 1 : 0)
+                .allowsHitTesting(expanded)
+                .accessibilityHidden(!expanded)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(22)
         }
+    }
+
+    private func toggle() {
+        if expanded {
+            withAnimation(.easeOut(duration: 0.08)) { detailVisible = false }
+            withAnimation(.spring(response: 0.30, dampingFraction: 0.88).delay(0.04)) { expanded = false }
+        } else {
+            withAnimation(.spring(response: 0.30, dampingFraction: 0.88)) { expanded = true }
+            withAnimation(.easeOut(duration: 0.15).delay(0.11)) { detailVisible = true }
+        }
+    }
+
+    private var summary: String {
+        if let error = model.lastError { return concise(error) }
+        if let latest = model.activity.first { return concise(latest) }
+        return "No activity yet"
+    }
+
+    private func concise(_ text: String) -> String {
+        let flattened = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        if flattened.contains("curl:") && flattened.contains("404") {
+            return "Latest release asset is not available yet (404)"
+        }
+        if flattened.contains("No audio device matches") {
+            return "No matching AgentAudio device is installed"
+        }
+        if flattened.contains("silent capture") {
+            let suffix = flattened.components(separatedBy: "silent capture").last?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return suffix.isEmpty ? "Loopback self-test captured silence" : "Loopback self-test captured silence \(suffix)"
+        }
+        if flattened.count <= 150 { return flattened }
+        return String(flattened.prefix(147)) + "…"
+    }
+
+    private func icon(for item: String) -> String {
+        let lower = item.lowercased()
+        if lower.contains("failed") || lower.contains("error") { return "exclamationmark.triangle.fill" }
+        if lower.contains("passed") || lower.contains("found") || lower.contains("installed") { return "checkmark.circle.fill" }
+        return "waveform"
+    }
+
+    private func tint(for item: String) -> Color {
+        let lower = item.lowercased()
+        if lower.contains("failed") || lower.contains("error") { return .orange }
+        if lower.contains("passed") || lower.contains("found") || lower.contains("installed") { return VocaSettingsTheme.accent }
+        return VocaSettingsTheme.tertiaryText
+    }
+}
+
+private struct ActivityRow: View {
+    let icon: String
+    let tint: Color
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Image(systemName: icon)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 15)
+                .padding(.top, 2)
+            Text(text)
+                .font(.system(size: 12))
+                .foregroundStyle(VocaSettingsTheme.secondaryText)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            Spacer()
+        }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 12)
     }
 }

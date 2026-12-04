@@ -41,16 +41,19 @@ enum SystemAppearanceResolver {
 }
 
 enum VocaSettingsTheme {
-    // Landing-page palette.
-    static let brightGreen = Color(red: 74.0 / 255.0, green: 195.0 / 255.0, blue: 17.0 / 255.0)
-    static let limeCream = Color(red: 255.0 / 255.0, green: 214.0 / 255.0, blue: 64.0 / 255.0)
+    static let islandCornerRadius: CGFloat = 18
+
+    // Product palette. Accent is the single warm-yellow brand token used by controls,
+    // icons, selection, onboarding, and status emphasis in both appearances.
+    private static let accentNS = NSColor(red: 255.0 / 255.0, green: 214.0 / 255.0, blue: 64.0 / 255.0, alpha: 1)
+    private static let accentTextLightNS = NSColor(red: 133.0 / 255.0, green: 93.0 / 255.0, blue: 0.0 / 255.0, alpha: 1)
+    static let accent = Color(nsColor: accentNS)
     static let whiteSmoke = Color(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0)
     static let ironGrey = Color(red: 67.0 / 255.0, green: 80.0 / 255.0, blue: 88.0 / 255.0)
     static let greyOlive = Color(red: 132.0 / 255.0, green: 140.0 / 255.0, blue: 142.0 / 255.0)
     static let deepBlack = Color(red: 8.0 / 255.0, green: 9.0 / 255.0, blue: 9.0 / 255.0)
     static let surfaceBlack = Color(red: 13.0 / 255.0, green: 15.0 / 255.0, blue: 16.0 / 255.0)
 
-    static let accent = limeCream
     static let accentSecondary = ironGrey
 
     static func tuningValue(_ key: String, default defaultValue: CGFloat) -> CGFloat {
@@ -92,15 +95,16 @@ enum VocaSettingsTheme {
     }
 
     static var canvas: Color { adaptive(
-        light: NSColor(red: 247.0 / 255.0, green: 247.0 / 255.0, blue: 247.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 8.0 / 255.0, green: 9.0 / 255.0, blue: 9.0 / 255.0, alpha: 1),
+        light: NSColor(red: 249.0 / 255.0, green: 249.0 / 255.0, blue: 249.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 13.0 / 255.0, green: 15.0 / 255.0, blue: 15.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassCanvasOpacity", default: 0.28)
     ) }
 
-    // AGENTS: Opaque windowShell RGB must match opaque sidebar RGB. The rounded panel corners reveal this chrome; a mismatch is the sidebar divider.
+    // The floating island supplies the sidebar separation now; the surrounding
+    // shell intentionally matches the content canvas instead of reading as a strip.
     static var windowShell: Color { adaptive(
-        light: NSColor(red: 213.0 / 255.0, green: 214.0 / 255.0, blue: 208.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 4.0 / 255.0, green: 5.0 / 255.0, blue: 5.0 / 255.0, alpha: 1),
+        light: NSColor(red: 249.0 / 255.0, green: 249.0 / 255.0, blue: 249.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 13.0 / 255.0, green: 15.0 / 255.0, blue: 15.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassSidebarOpacity", default: 0.25)
     ) }
 
@@ -123,20 +127,20 @@ enum VocaSettingsTheme {
                 return .clear
             }
             return dark
-                ? NSColor(red: 4.0 / 255.0, green: 5.0 / 255.0, blue: 5.0 / 255.0, alpha: 1)
-                : NSColor(red: 213.0 / 255.0, green: 214.0 / 255.0, blue: 208.0 / 255.0, alpha: 1)
+                ? NSColor(red: 13.0 / 255.0, green: 15.0 / 255.0, blue: 15.0 / 255.0, alpha: 1)
+                : NSColor(red: 249.0 / 255.0, green: 249.0 / 255.0, blue: 249.0 / 255.0, alpha: 1)
         })
     }
 
     static var card: Color { adaptive(
-        light: NSColor(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 242.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 18.0 / 255.0, green: 20.0 / 255.0, blue: 20.0 / 255.0, alpha: 1),
+        light: NSColor.white,
+        dark: NSColor(red: 22.0 / 255.0, green: 24.0 / 255.0, blue: 24.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassCardOpacity", default: 0.44)
     ) }
 
     static var cardHover: Color { adaptive(
-        light: NSColor(red: 248.0 / 255.0, green: 248.0 / 255.0, blue: 248.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 22.0 / 255.0, green: 24.0 / 255.0, blue: 24.0 / 255.0, alpha: 1),
+        light: NSColor.white,
+        dark: NSColor(red: 26.0 / 255.0, green: 28.0 / 255.0, blue: 28.0 / 255.0, alpha: 1),
         transparencyAlpha: min(tuningValue("settingsGlassCardOpacity", default: 0.44) + 0.06, 1)
     ) }
 
@@ -189,7 +193,7 @@ enum VocaSettingsTheme {
 
     static var selectedSidebarFill: Color { adaptive(
         light: NSColor.white.withAlphaComponent(0.82),
-        dark: NSColor(red: 31.0 / 255.0, green: 31.0 / 255.0, blue: 31.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 34.0 / 255.0, green: 35.0 / 255.0, blue: 35.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassSelectionOpacity", default: 0.52)
     ) }
 
@@ -199,14 +203,14 @@ enum VocaSettingsTheme {
     )
 
     static let sidebarSelectionRail = adaptive(
-        light: NSColor(red: 220.0 / 255.0, green: 247.0 / 255.0, blue: 99.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 0.9)
+        light: accentNS,
+        dark: accentNS.withAlphaComponent(0.95)
     )
 
-    // Lime works as a fill/accent in light mode, but not as small text on pale surfaces.
+    // Accent yellow works as a fill in light mode, but small text needs a darker amber.
     static let accentText = adaptive(
-        light: NSColor(red: 67.0 / 255.0, green: 80.0 / 255.0, blue: 88.0 / 255.0, alpha: 1),
-        dark: NSColor(red: 220.0 / 255.0, green: 247.0 / 255.0, blue: 99.0 / 255.0, alpha: 1)
+        light: accentTextLightNS,
+        dark: accentNS
     )
 
     static let sidebarHoverFill = adaptive(
@@ -239,35 +243,60 @@ enum VocaSettingsTheme {
         light: NSColor(red: 67.0 / 255.0, green: 80.0 / 255.0, blue: 88.0 / 255.0, alpha: 0.84),
         dark: NSColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 0.68)
     )
+
+    static let accentedRowIconFill = adaptive(
+        light: accentNS.withAlphaComponent(0.18),
+        dark: accentNS.withAlphaComponent(0.14)
+    )
+
+    static let accentedRowIconText = adaptive(
+        light: accentTextLightNS,
+        dark: accentNS
+    )
 }
 
 struct VocaBrandMark: View {
     var size: CGFloat = 32
 
+    private static let logoImage: NSImage? = {
+        guard let url = Bundle.module.url(forResource: "AgentAudioLogo", withExtension: "png") else { return nil }
+        return NSImage(contentsOf: url)
+    }()
+
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [VocaSettingsTheme.deepBlack, VocaSettingsTheme.ironGrey],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-            HStack(alignment: .center, spacing: size * 0.055) {
-                ForEach(0..<4, id: \.self) { index in
-                    Capsule(style: .continuous)
-                        .fill(VocaSettingsTheme.limeCream)
-                        .frame(width: size * 0.075, height: size * CGFloat([0.34, 0.62, 0.46, 0.72][index]))
+        Group {
+            if let image = Self.logoImage {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+            } else {
+                ZStack {
+                    RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [VocaSettingsTheme.deepBlack, VocaSettingsTheme.ironGrey],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                    HStack(alignment: .center, spacing: size * 0.055) {
+                        ForEach(0..<4, id: \.self) { index in
+                            Capsule(style: .continuous)
+                                .fill(VocaSettingsTheme.accent)
+                                .frame(width: size * 0.075, height: size * CGFloat([0.34, 0.62, 0.46, 0.72][index]))
+                        }
+                    }
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+                        .stroke(Color.white.opacity(0.16), lineWidth: 1)
                 }
             }
         }
         .frame(width: size, height: size)
-        .overlay {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .stroke(Color.white.opacity(0.16), lineWidth: 1)
-        }
-        .shadow(color: VocaSettingsTheme.limeCream.opacity(0.16), radius: size * 0.22, y: size * 0.06)
+        .shadow(color: VocaSettingsTheme.accent.opacity(0.10), radius: size * 0.16, y: size * 0.04)
     }
 }
 
@@ -499,11 +528,14 @@ struct SettingsPage<Content: View>: View {
                 .tracking(-1.35)
                 .foregroundStyle(VocaSettingsTheme.primaryText)
 
-            Text(subtitle ?? defaultSubtitle)
-                .font(.system(size: 14.5, weight: .regular))
-                .foregroundStyle(VocaSettingsTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 610, alignment: .leading)
+            let resolvedSubtitle = subtitle ?? defaultSubtitle
+            if !resolvedSubtitle.isEmpty {
+                Text(resolvedSubtitle)
+                    .font(.system(size: 14.5, weight: .regular))
+                    .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 610, alignment: .leading)
+            }
         }
         .padding(.leading, 1)
         .padding(.bottom, 3)
@@ -593,7 +625,6 @@ struct SettingsGroup<Content: View>: View {
                 .allowsHitTesting(false)
         }
         .shadow(color: VocaSettingsTheme.cardShadow.opacity(isHovered ? 0.95 : 0.62), radius: isHovered ? 28 : 18, y: isHovered ? 12 : 8)
-        .offset(y: isHovered ? -2 : 0)
         .animation(.easeOut(duration: 0.18), value: isHovered)
         .onHover { isHovered = $0 }
     }
@@ -624,17 +655,17 @@ struct SettingsRow<Accessory: View>: View {
         HStack(spacing: 13) {
             ZStack {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(accentedIcon ? VocaSettingsTheme.deepBlack : VocaSettingsTheme.rowIconFill)
+                    .fill(accentedIcon ? VocaSettingsTheme.accentedRowIconFill : VocaSettingsTheme.rowIconFill)
                 Image(systemName: icon)
                     .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(accentedIcon ? VocaSettingsTheme.limeCream : VocaSettingsTheme.rowIconText)
+                    .foregroundStyle(accentedIcon ? VocaSettingsTheme.accentedRowIconText : VocaSettingsTheme.rowIconText)
             }
             .frame(width: 34, height: 34)
             .overlay {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(VocaSettingsTheme.border.opacity(accentedIcon ? 0 : 1), lineWidth: 1)
+                    .stroke(VocaSettingsTheme.border, lineWidth: 1)
             }
-            .shadow(color: .black.opacity(accentedIcon ? 0.07 : 0.02), radius: 3, y: 1)
+            .shadow(color: .black.opacity(accentedIcon ? 0.04 : 0.02), radius: 3, y: 1)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -677,7 +708,7 @@ struct VocaToggleStyle: ToggleStyle {
         } label: {
             ZStack(alignment: configuration.isOn ? .trailing : .leading) {
                 Capsule(style: .continuous)
-                    .fill(configuration.isOn ? VocaSettingsTheme.deepBlack : VocaSettingsTheme.controlFill)
+                    .fill(configuration.isOn ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
                     .frame(width: 42, height: 24)
                     .overlay {
                         Capsule(style: .continuous)
@@ -685,7 +716,7 @@ struct VocaToggleStyle: ToggleStyle {
                     }
 
                 Circle()
-                    .fill(configuration.isOn ? VocaSettingsTheme.limeCream : VocaSettingsTheme.greyOlive)
+                    .fill(Color.white)
                     .frame(width: 18, height: 18)
                     .padding(3)
                     .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
@@ -725,7 +756,7 @@ private struct VocaKeycapPrimaryButton: View {
             .frame(minHeight: 34)
             .background {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(VocaSettingsTheme.limeCream)
+                    .fill(VocaSettingsTheme.accent)
                     .overlay {
                         RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(Color.black.opacity(isPressed ? 0.08 : 0))
@@ -746,9 +777,9 @@ private struct VocaKeycapPrimaryButton: View {
             .scaleEffect(isPressed ? 0.96 : (isHovered ? 1.015 : 1))
             .offset(y: isPressed ? 1.5 : (isHovered ? -0.5 : 0))
             .shadow(
-                color: VocaSettingsTheme.limeCream.opacity(isPressed ? 0.10 : (isHovered ? 0.36 : 0.24)),
-                radius: isPressed ? 3 : (isHovered ? 14 : 10),
-                y: isPressed ? 1 : (isHovered ? 6 : 4)
+                color: VocaSettingsTheme.accent.opacity(isPressed ? 0.07 : (isHovered ? 0.18 : 0.12)),
+                radius: isPressed ? 2 : (isHovered ? 9 : 7),
+                y: isPressed ? 1 : (isHovered ? 4 : 3)
             )
             .shadow(
                 color: Color.black.opacity(isPressed ? 0.05 : 0.12),
@@ -772,9 +803,9 @@ struct VocaPrimaryButtonStyle: ButtonStyle {
             .frame(height: 32)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(VocaSettingsTheme.limeCream)
+                    .fill(VocaSettingsTheme.accent)
             )
-            .shadow(color: VocaSettingsTheme.limeCream.opacity(configuration.isPressed ? 0.08 : 0.22), radius: 8, y: 3)
+            .shadow(color: VocaSettingsTheme.accent.opacity(configuration.isPressed ? 0.06 : 0.13), radius: 6, y: 2)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
@@ -909,7 +940,7 @@ struct VocaMenuPicker<Option: Hashable>: View {
 
                             if selected {
                                 Circle()
-                                    .fill(VocaSettingsTheme.limeCream)
+                                    .fill(VocaSettingsTheme.accent)
                                     .frame(width: 6, height: 6)
                             }
                         }
@@ -996,8 +1027,8 @@ struct VocaSegmentedPicker<Option: Hashable>: View {
                             .background {
                                 if selected {
                                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                        .fill(VocaSettingsTheme.limeCream)
-                                        .shadow(color: VocaSettingsTheme.limeCream.opacity(0.24), radius: isScrubbing ? 9 : 5, y: 2)
+                                        .fill(VocaSettingsTheme.accent)
+                                        .shadow(color: VocaSettingsTheme.accent.opacity(0.24), radius: isScrubbing ? 9 : 5, y: 2)
                                         .matchedGeometryEffect(id: "vocaSegmentSelection", in: selectionMotion)
                                 } else if hovered {
                                     RoundedRectangle(cornerRadius: 7, style: .continuous)
