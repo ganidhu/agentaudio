@@ -93,14 +93,14 @@ enum VocaSettingsTheme {
     }
 
     static var canvas: Color { adaptive(
-        light: NSColor(red: 247.0 / 255.0, green: 247.0 / 255.0, blue: 247.0 / 255.0, alpha: 1),
+        light: NSColor(red: 249.0 / 255.0, green: 249.0 / 255.0, blue: 249.0 / 255.0, alpha: 1),
         dark: NSColor(red: 13.0 / 255.0, green: 15.0 / 255.0, blue: 15.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassCanvasOpacity", default: 0.28)
     ) }
 
     // AGENTS: Opaque windowShell RGB must match opaque sidebar RGB. The rounded panel corners reveal this chrome; a mismatch is the sidebar divider.
     static var windowShell: Color { adaptive(
-        light: NSColor(red: 213.0 / 255.0, green: 214.0 / 255.0, blue: 208.0 / 255.0, alpha: 1),
+        light: NSColor(red: 229.0 / 255.0, green: 230.0 / 255.0, blue: 226.0 / 255.0, alpha: 1),
         dark: NSColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 10.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassSidebarOpacity", default: 0.25)
     ) }
@@ -125,18 +125,18 @@ enum VocaSettingsTheme {
             }
             return dark
                 ? NSColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 10.0 / 255.0, alpha: 1)
-                : NSColor(red: 213.0 / 255.0, green: 214.0 / 255.0, blue: 208.0 / 255.0, alpha: 1)
+                : NSColor(red: 229.0 / 255.0, green: 230.0 / 255.0, blue: 226.0 / 255.0, alpha: 1)
         })
     }
 
     static var card: Color { adaptive(
-        light: NSColor(red: 242.0 / 255.0, green: 242.0 / 255.0, blue: 242.0 / 255.0, alpha: 1),
+        light: NSColor.white,
         dark: NSColor(red: 22.0 / 255.0, green: 24.0 / 255.0, blue: 24.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassCardOpacity", default: 0.44)
     ) }
 
     static var cardHover: Color { adaptive(
-        light: NSColor(red: 248.0 / 255.0, green: 248.0 / 255.0, blue: 248.0 / 255.0, alpha: 1),
+        light: NSColor.white,
         dark: NSColor(red: 26.0 / 255.0, green: 28.0 / 255.0, blue: 28.0 / 255.0, alpha: 1),
         transparencyAlpha: min(tuningValue("settingsGlassCardOpacity", default: 0.44) + 0.06, 1)
     ) }
@@ -239,6 +239,16 @@ enum VocaSettingsTheme {
     static let rowIconText = adaptive(
         light: NSColor(red: 67.0 / 255.0, green: 80.0 / 255.0, blue: 88.0 / 255.0, alpha: 0.84),
         dark: NSColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 0.68)
+    )
+
+    static let accentedRowIconFill = adaptive(
+        light: accentNS.withAlphaComponent(0.18),
+        dark: NSColor(red: 8.0 / 255.0, green: 9.0 / 255.0, blue: 9.0 / 255.0, alpha: 1)
+    )
+
+    static let accentedRowIconText = adaptive(
+        light: accentTextLightNS,
+        dark: accentNS
     )
 }
 
@@ -642,17 +652,17 @@ struct SettingsRow<Accessory: View>: View {
         HStack(spacing: 13) {
             ZStack {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(accentedIcon ? VocaSettingsTheme.deepBlack : VocaSettingsTheme.rowIconFill)
+                    .fill(accentedIcon ? VocaSettingsTheme.accentedRowIconFill : VocaSettingsTheme.rowIconFill)
                 Image(systemName: icon)
                     .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(accentedIcon ? VocaSettingsTheme.accent : VocaSettingsTheme.rowIconText)
+                    .foregroundStyle(accentedIcon ? VocaSettingsTheme.accentedRowIconText : VocaSettingsTheme.rowIconText)
             }
             .frame(width: 34, height: 34)
             .overlay {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(VocaSettingsTheme.border.opacity(accentedIcon ? 0 : 1), lineWidth: 1)
+                    .stroke(VocaSettingsTheme.border, lineWidth: 1)
             }
-            .shadow(color: .black.opacity(accentedIcon ? 0.07 : 0.02), radius: 3, y: 1)
+            .shadow(color: .black.opacity(accentedIcon ? 0.04 : 0.02), radius: 3, y: 1)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
@@ -695,7 +705,7 @@ struct VocaToggleStyle: ToggleStyle {
         } label: {
             ZStack(alignment: configuration.isOn ? .trailing : .leading) {
                 Capsule(style: .continuous)
-                    .fill(configuration.isOn ? VocaSettingsTheme.deepBlack : VocaSettingsTheme.controlFill)
+                    .fill(configuration.isOn ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
                     .frame(width: 42, height: 24)
                     .overlay {
                         Capsule(style: .continuous)
@@ -703,7 +713,7 @@ struct VocaToggleStyle: ToggleStyle {
                     }
 
                 Circle()
-                    .fill(configuration.isOn ? VocaSettingsTheme.accent : VocaSettingsTheme.greyOlive)
+                    .fill(Color.white)
                     .frame(width: 18, height: 18)
                     .padding(3)
                     .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
