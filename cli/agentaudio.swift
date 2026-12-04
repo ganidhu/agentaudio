@@ -15,6 +15,59 @@ enum CLIError: Error, CustomStringConvertible {
     }
 }
 
+final class WavWriter {
+    private let handle: FileHandle
+    private var dataSize: UInt32 = 0
+
+    init(url: URL, sampleRate: UInt32, channels: UInt16) throws {
+        FileManager.default.createFile(atPath: url.path, contents: nil)
+        handle = try FileHandle(forWritingTo: url)
+        writeASCII("RIFF")
+        writeUInt32(0)
+        writeASCII("WAVE")
+        writeASCII("fmt ")
+        writeUInt32(16)
+        writeUInt16(3) // IEEE floating-point audio
+        writeUInt16(channels)
+        writeUInt32(sampleRate)
+        writeUInt32(sampleRate * UInt32(channels) * 4)
+        writeUInt16(channels * 4)
+        writeUInt16(32)
+        writeASCII("data")
+        writeUInt32(0)
+    }
+
+    private func writeASCII(_ text: String) {
+        handle.write(text.data(using: .ascii)!)
+    }
+
+    private func writeUInt16(_ value: UInt16) {
+        var little = value.littleEndian
+        handle.write(Data(bytes: &little, count: MemoryLayout<UInt16>.size))
+    }
+
+    private func writeUInt32(_ value: UInt32) {
+        var little = value.littleEndian
+        handle.write(Data(bytes: &little, count: MemoryLayout<UInt32>.size))
+    }
+
+    func write(samples: [Float32]) {
+        samples.withUnsafeBytes { raw in
+            handle.write(Data(raw))
+        }
+        dataSize += UInt32(samples.count * MemoryLayout<Float32>.size)
+    }
+
+    func finish() {
+        handle.seek(toFileOffset: 4)
+        writeUInt32(36 + dataSize)
+        handle.seek(toFileOffset: 40)
+        writeUInt32(dataSize)
+        handle.synchronizeFile()
+        try? handle.close()
+    }
+}
+
 func propertySize(_ object: AudioObjectID, _ selector: AudioObjectPropertySelector, scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) throws -> UInt32 {
     var address = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
     var size: UInt32 = 0
@@ -66,24 +119,6 @@ func setDevice(_ deviceID: AudioDeviceID, on unit: AudioUnit) throws {
     guard status == noErr else { throw CLIError.message("Could not select the audio device (OSStatus \(status))") }
 }
 
-func interleavingCopy(_ source: AVAudioPCMBuffer, interleavedFormat: AVAudioFormat) -> AVAudioPCMBuffer? {
-    guard let output = AVAudioPCMBuffer(pcmFormat: interleavedFormat, frameCapacity: source.frameCapacity) else { return nil }
-    output.frameLength = source.frameLength
-    guard let sourceData = source.floatChannelData, let outputData = output.floatChannelData else { return nil }
-    let frames = Int(source.frameLength)
-    let channels = Int(source.format.channelCount)
-    if source.format.isInterleaved {
-        memcpy(outputData[0], sourceData[0], frames * channels * MemoryLayout<Float32>.size)
-    } else {
-        for channel in 0..<channels {
-            for frame in 0..<frames {
-                outputData[0][frame * channels + channel] = sourceData[channel][frame]
-            }
-        }
-    }
-    return output
-}
-
 func playFile(_ path: String, deviceName: String) throws {
     let url = URL(fileURLWithPath: path)
     let file = try AVAudioFile(forReading: url)
@@ -110,37 +145,44 @@ func recordFile(_ path: String, deviceName: String, seconds: Double) throws {
     guard let inputUnit = input.audioUnit else { throw CLIError.message("Could not access the input audio unit") }
     try setDevice(deviceID, on: inputUnit)
     let format = input.outputFormat(forBus: 0)
-    guard let fileFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: format.sampleRate, channels: format.channelCount, interleaved: true) else {
-        throw CLIError.message("Could not create the recording format")
-    }
-    let file = try AVAudioFile(forWriting: url, settings: fileFormat.settings)
-    final class WriteFailureBox { var failure: Error? }
-    let writeFailure = WriteFailureBox()
+    let writer = try WavWriter(url: url, sampleRate: UInt32(format.sampleRate), channels: UInt16(format.channelCount))
     input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
-        guard let interleaved = interleavingCopy(buffer, interleavedFormat: fileFormat) else { return }
-        do { try file.write(from: interleaved) } catch { writeFailure.failure = error }
+        guard let source = buffer.floatChannelData else { return }
+        let frames = Int(buffer.frameLength)
+        let channels = Int(buffer.format.channelCount)
+        var samples = [Float32]()
+        samples.reserveCapacity(frames * channels)
+        if buffer.format.isInterleaved {
+            samples.append(contentsOf: UnsafeBufferPointer(start: source[0], count: frames * channels))
+        } else {
+            for frame in 0..<frames {
+                for channel in 0..<channels {
+                    samples.append(source[channel][frame])
+                }
+            }
+        }
+        writer.write(samples: samples)
     }
     try engine.start()
     Thread.sleep(forTimeInterval: seconds)
     engine.stop()
     input.removeTap(onBus: 0)
-    if let failure = writeFailure.failure { throw failure }
+    writer.finish()
 }
 
 func writeTone(path: String, frequency: Double, seconds: Double, sampleRate: Double = 48_000) throws {
-    let frames = AVAudioFrameCount(seconds * sampleRate)
-    guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: 2, interleaved: true),
-          let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else { throw CLIError.message("Could not create tone buffer") }
-    buffer.frameLength = frames
-    let samples = buffer.floatChannelData!
-    for frame in 0..<Int(frames) {
-        let envelope = min(1, min(Double(frame) / (sampleRate * 0.02), Double(Int(frames) - frame) / (sampleRate * 0.05)))
+    let frameCount = Int(seconds * sampleRate)
+    var samples = [Float32]()
+    samples.reserveCapacity(frameCount * 2)
+    for frame in 0..<frameCount {
+        let envelope = min(1, min(Double(frame) / (sampleRate * 0.02), Double(frameCount - frame) / (sampleRate * 0.05)))
         let value = Float(sin(2 * .pi * frequency * Double(frame) / sampleRate) * 0.35 * envelope)
-        samples[0][frame] = value
-        samples[1][frame] = value
+        samples.append(value)
+        samples.append(value)
     }
-    let file = try AVAudioFile(forWriting: URL(fileURLWithPath: path), settings: format.settings)
-    try file.write(from: buffer)
+    let writer = try WavWriter(url: URL(fileURLWithPath: path), sampleRate: UInt32(sampleRate), channels: 2)
+    writer.write(samples: samples)
+    writer.finish()
 }
 
 func analyzeFile(_ path: String) throws {
