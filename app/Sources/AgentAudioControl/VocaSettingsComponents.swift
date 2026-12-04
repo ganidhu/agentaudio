@@ -43,7 +43,7 @@ enum SystemAppearanceResolver {
 enum VocaSettingsTheme {
     // Landing-page palette.
     static let brightGreen = Color(red: 74.0 / 255.0, green: 195.0 / 255.0, blue: 17.0 / 255.0)
-    static let limeCream = Color(red: 220.0 / 255.0, green: 247.0 / 255.0, blue: 99.0 / 255.0)
+    static let limeCream = Color(red: 255.0 / 255.0, green: 214.0 / 255.0, blue: 64.0 / 255.0)
     static let whiteSmoke = Color(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0)
     static let ironGrey = Color(red: 67.0 / 255.0, green: 80.0 / 255.0, blue: 88.0 / 255.0)
     static let greyOlive = Color(red: 132.0 / 255.0, green: 140.0 / 255.0, blue: 142.0 / 255.0)

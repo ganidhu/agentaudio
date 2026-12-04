@@ -339,21 +339,37 @@ struct AgentPromptCard: View {
 struct HeroLoopbackVisual: View {
     var body: some View {
         TimelineView(.animation) { timeline in
-            let progress = (timeline.date.timeIntervalSinceReferenceDate * 0.24).truncatingRemainder(dividingBy: 1)
+            let base = (timeline.date.timeIntervalSinceReferenceDate * 0.22).truncatingRemainder(dividingBy: 1)
             ZStack {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(VocaSettingsTheme.controlFill.opacity(0.52))
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                VocaSettingsTheme.controlFill.opacity(0.72),
+                                VocaSettingsTheme.limeCream.opacity(0.08),
+                                VocaSettingsTheme.controlFill.opacity(0.48)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
                     .overlay {
                         RoundedRectangle(cornerRadius: 24, style: .continuous)
                             .stroke(VocaSettingsTheme.border, lineWidth: 1)
                     }
 
-                VStack(spacing: 31) {
-                    FlowLane(label: "PROMPT IN", progress: progress, reverse: false)
-                    FlowLane(label: "RESPONSE OUT", progress: (progress + 0.48).truncatingRemainder(dividingBy: 1), reverse: true)
+                Circle()
+                    .stroke(VocaSettingsTheme.limeCream.opacity(0.09), lineWidth: 24)
+                    .frame(width: 230, height: 230)
+                    .blur(radius: 2)
+                    .offset(x: 0, y: -62)
+
+                VStack(spacing: 30) {
+                    FlowLane(label: "PROMPT IN", progress: base, reverse: false)
+                    FlowLane(label: "RESPONSE OUT", progress: (base + 0.48).truncatingRemainder(dividingBy: 1), reverse: true)
                 }
-                .padding(.horizontal, 116)
-                .padding(.top, 5)
+                .padding(.horizontal, 118)
+                .padding(.top, 7)
 
                 HStack {
                     EndpointNode(icon: "mic.fill", title: "INPUT RIG", device: "AgentAudio 1")
@@ -361,8 +377,17 @@ struct HeroLoopbackVisual: View {
                     EndpointNode(icon: "speaker.wave.2.fill", title: "OUTPUT RIG", device: "AgentAudio 2")
                 }
                 .padding(.horizontal, 22)
+
+                Label("DUPLEX LOOPBACK", systemImage: "arrow.left.arrow.right")
+                    .font(.system(size: 8, weight: .bold))
+                    .tracking(0.8)
+                    .foregroundStyle(VocaSettingsTheme.deepBlack)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(Capsule(style: .continuous).fill(VocaSettingsTheme.limeCream))
+                    .shadow(color: VocaSettingsTheme.limeCream.opacity(0.34), radius: 10, y: 3)
             }
-            .frame(height: 142)
+            .frame(height: 146)
         }
     }
 }
@@ -375,30 +400,59 @@ private struct FlowLane: View {
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            let travel = max(width - 10, 1)
-            let progressWidth = travel * CGFloat(progress)
-            let x = reverse ? width / 2 - 5 - progressWidth : -width / 2 + 5 + progressWidth
             ZStack {
                 Capsule(style: .continuous)
-                    .fill(VocaSettingsTheme.ironGrey.opacity(0.18))
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                VocaSettingsTheme.ironGrey.opacity(0.08),
+                                VocaSettingsTheme.limeCream.opacity(0.34),
+                                VocaSettingsTheme.ironGrey.opacity(0.08)
+                            ],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
                     .frame(height: 3)
-                Circle()
-                    .fill(VocaSettingsTheme.limeCream)
-                    .frame(width: 8, height: 8)
-                    .shadow(color: VocaSettingsTheme.limeCream.opacity(0.48), radius: 7)
-                    .offset(x: x)
+
+                ForEach(0..<3, id: \.self) { index in
+                    ParticleDot(progress: particleProgress(index), reverse: reverse, width: width, scale: 1 - Double(index) * 0.2)
+                }
+
                 Text(label)
                     .font(.system(size: 7.5, weight: .bold))
                     .tracking(1)
                     .foregroundStyle(VocaSettingsTheme.tertiaryText)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Capsule(style: .continuous).fill(VocaSettingsTheme.canvas))
+                    .background(Capsule(style: .continuous).fill(VocaSettingsTheme.canvas.opacity(0.86)))
                     .offset(y: -13)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: 22)
+    }
+
+    private func particleProgress(_ index: Int) -> Double {
+        (progress + Double(index) * 0.075).truncatingRemainder(dividingBy: 1)
+    }
+}
+
+private struct ParticleDot: View {
+    let progress: Double
+    let reverse: Bool
+    let width: CGFloat
+    let scale: Double
+
+    var body: some View {
+        let travel = max(width - 10, 1)
+        let progressWidth = travel * CGFloat(progress)
+        let x = reverse ? width / 2 - 5 - progressWidth : -width / 2 + 5 + progressWidth
+        Circle()
+            .fill(VocaSettingsTheme.limeCream.opacity(scale))
+            .frame(width: 8 * scale, height: 8 * scale)
+            .shadow(color: VocaSettingsTheme.limeCream.opacity(0.5 * scale), radius: 8)
+            .offset(x: x)
     }
 }
 
@@ -410,14 +464,27 @@ private struct EndpointNode: View {
     var body: some View {
         VStack(spacing: 7) {
             ZStack {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .fill(VocaSettingsTheme.deepBlack)
-                    .frame(width: 48, height: 48)
+                Circle()
+                    .stroke(VocaSettingsTheme.limeCream.opacity(0.24), lineWidth: 5)
+                    .frame(width: 58, height: 58)
+                RoundedRectangle(cornerRadius: 17, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [VocaSettingsTheme.deepBlack, VocaSettingsTheme.surfaceBlack],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 49, height: 49)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 17, style: .continuous)
+                            .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                    }
                 Image(systemName: icon)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(VocaSettingsTheme.limeCream)
             }
-            .shadow(color: VocaSettingsTheme.limeCream.opacity(0.12), radius: 9, y: 3)
+            .shadow(color: VocaSettingsTheme.limeCream.opacity(0.20), radius: 12, y: 4)
             Text(title)
                 .font(.system(size: 7.5, weight: .bold))
                 .tracking(1)
