@@ -376,7 +376,8 @@ private struct FlowLane: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let travel = max(width - 10, 1)
-            let x = reverse ? width / 2 - 5 - travel * progress : -width / 2 + 5 + travel * progress
+            let progressWidth = travel * CGFloat(progress)
+            let x = reverse ? width / 2 - 5 - progressWidth : -width / 2 + 5 + progressWidth
             ZStack {
                 Capsule(style: .continuous)
                     .fill(VocaSettingsTheme.ironGrey.opacity(0.18))
