@@ -75,8 +75,8 @@ struct OnboardingView: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.top, 48)
-            .padding(.bottom, 34)
+            .padding(.top, 40)
+            .padding(.bottom, 26)
 
             ForEach(OnboardingStep.allCases) { item in
                 HStack(spacing: 11) {

@@ -72,8 +72,8 @@ struct ControlSidebar: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
-            .padding(.top, 48)
-            .padding(.bottom, 28)
+            .padding(.top, 40)
+            .padding(.bottom, 20)
 
             sidebarGroup("WORK", pages: [.dashboard, .inject, .capture])
             sidebarGroup("AUDIO", pages: [.devices, .tests])
