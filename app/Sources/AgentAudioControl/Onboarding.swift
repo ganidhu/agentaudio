@@ -227,12 +227,10 @@ struct OnboardingView: View {
                     .buttonStyle(VocaSecondaryButtonStyle())
             }
             Spacer()
-            Button(step == .done ? "Open control center" : "Skip setup") {
-                if step == .done { complete = true } else { complete = true }
+            if step != .done {
+                Button("Skip setup") { complete = true }
+                    .buttonStyle(VocaSecondaryButtonStyle())
             }
-            .buttonStyle(VocaSecondaryButtonStyle())
-            .opacity(step == .done ? 0 : 1)
-            .disabled(step == .done)
             if step != .done {
                 Button(step == .firstTest ? "Finish" : "Continue") { next() }
                     .buttonStyle(VocaKeycapPrimaryButtonStyle())

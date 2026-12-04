@@ -157,9 +157,11 @@ final class AgentAudioModel: ObservableObject {
             lastError = "Application resources are unavailable"
             return false
         }
-        let driverNames = ["AgentAudio1.driver", "AgentAudio2.driver"]
-        let drivers = driverNames.map { resources.appendingPathComponent("Drivers/\($0)") }
-        guard drivers.allSatisfy({ FileManager.default.fileExists(atPath: $0.path) }), let cliURL else {
+        let driversDirectory = resources.appendingPathComponent("Drivers", isDirectory: true)
+        let drivers = ((try? FileManager.default.contentsOfDirectory(at: driversDirectory, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension == "driver" }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        guard !drivers.isEmpty, let cliURL else {
             lastError = "The bundled drivers or CLI are missing"
             return false
         }
