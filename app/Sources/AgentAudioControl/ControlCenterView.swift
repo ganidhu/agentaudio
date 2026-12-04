@@ -287,13 +287,13 @@ struct InjectView: View {
             }
 
             SettingsGroup("Fixture and tone injection") {
-                SettingsRow(icon: "doc.waveform", title: "Play prerecorded audio", subtitle: "Use WAV, AIFF, or another AVAudioFile-compatible fixture as microphone input.") {
+                SettingsRow(icon: "waveform.circle", title: "Play prerecorded audio", subtitle: "Use WAV, AIFF, or another AVAudioFile-compatible fixture as microphone input.") {
                     Button("Choose file…") { chooseFile() }
                         .buttonStyle(VocaSecondaryButtonStyle())
                         .disabled(selectedDevice.isEmpty)
                 }
                 SettingsDivider()
-                SettingsRow(icon: "sine.wave", title: "Generate a tone", subtitle: "Useful for fast loopback and level verification.") {
+                SettingsRow(icon: "waveform.path", title: "Generate a tone", subtitle: "Useful for fast loopback and level verification.") {
                     HStack(spacing: 10) {
                         Stepper("\(frequency) Hz", value: $frequency, in: 110...1200, step: 110)
                             .frame(width: 150)
