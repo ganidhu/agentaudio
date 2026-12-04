@@ -217,6 +217,7 @@ func sayText(_ text: String, voice: String?, deviceName: String) throws {
     process.executableURL = URL(fileURLWithPath: "/usr/bin/say")
     var arguments = ["-o", temp]
     if let voice, !voice.isEmpty { arguments += ["-v", voice] }
+    if let rate = ProcessInfo.processInfo.environment["AGENTAUDIO_SPEECH_RATE"], !rate.isEmpty { arguments += ["-r", rate] }
     arguments.append(text)
     process.arguments = arguments
     try process.run()
@@ -236,6 +237,7 @@ func usage() -> Never {
       agentaudio tone [frequency] [--seconds 2] [--device AgentAudio]
       agentaudio analyze <audio-file>
       agentaudio say "text to speak" [--voice Samantha] [--device AgentAudio]
+      agentaudio speak "text to speak"  # alias for say
     """)
     exit(0)
 }
@@ -265,10 +267,12 @@ do {
     case "analyze":
         guard args.count > 1 else { usage() }
         try analyzeFile(args[1])
-    case "say":
+    case "say", "speak":
         guard args.count > 1, !args[1].hasPrefix("--") else { usage() }
         let voice: String? = args.contains("--voice") ? option("--voice", default: "") : nil
-        try sayText(args[1], voice: voice, deviceName: option("--device", default: "AgentAudio"))
+        var text = args[1]
+        if text == "-", let stdin = String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8) { text = stdin }
+        try sayText(text, voice: voice, deviceName: option("--device", default: "AgentAudio"))
     case "tone":
         let frequency = args.count > 1 && !args[1].hasPrefix("--") ? (Double(args[1]) ?? 440) : 440
         let seconds = Double(option("--seconds", default: "2")) ?? 2
