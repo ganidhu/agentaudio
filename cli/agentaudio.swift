@@ -46,6 +46,13 @@ func deviceName(_ id: AudioDeviceID) -> String {
     return status == noErr ? name as String : "Device \(id)"
 }
 
+func streamCount(_ device: AudioDeviceID, scope: AudioObjectPropertyScope) -> Int {
+    var address = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyStreams, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+    var size: UInt32 = 0
+    guard AudioObjectGetPropertyDataSize(device, &address, 0, nil, &size) == noErr else { return 0 }
+    return Int(size) / MemoryLayout<AudioStreamID>.size
+}
+
 func findDevice(_ name: String) throws -> AudioDeviceID {
     let all = try devices()
     if let exact = all.first(where: { $0.name == name }) { return exact.id }
@@ -176,7 +183,11 @@ func option(_ name: String, default fallback: String) -> String {
 do {
     switch command {
     case "list":
-        for device in try devices() { print("\(device.id)\t\(device.name)") }
+        for device in try devices() {
+            let inputs = streamCount(device.id, scope: kAudioObjectPropertyScopeInput)
+            let outputs = streamCount(device.id, scope: kAudioObjectPropertyScopeOutput)
+            print("\(device.id)\t\(device.name)\tinputs=\(inputs) outputs=\(outputs)")
+        }
     case "play":
         guard args.count > 1 else { usage() }
         try playFile(args[1], deviceName: option("--device", default: "AgentAudio"))
