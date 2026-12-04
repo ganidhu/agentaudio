@@ -19,6 +19,7 @@ install: driver cli
 		sudo cp -R "$$bundle" "$(HAL_DIR)/"; \
 		sudo chown -R root:wheel "$(HAL_DIR)/$$(basename "$$bundle")"; \
 	done
+	sudo mkdir -p /usr/local/bin
 	sudo cp agentaudio /usr/local/bin/agentaudio
 	sudo killall coreaudiod || true
 	@echo 'Installed. Run `agentaudio list` to inspect devices.'
