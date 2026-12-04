@@ -25,6 +25,16 @@ Planned next:
 - a small menu-bar/control app for non-terminal users;
 - signed and notarized installer packages.
 
+## Prebuilt release
+
+Download the latest `agentaudio-macos-universal.zip` release asset, unzip it, then run:
+
+```bash
+./scripts/install-prebuilt.sh
+```
+
+The drivers are ad-hoc signed for local development use. Installation requires sudo and restarts `coreaudiod`.
+
 ## Build and install
 
 ```bash
