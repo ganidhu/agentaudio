@@ -6,29 +6,7 @@ AgentAudio is a userspace CoreAudio HAL plug-in. Audio played into a virtual spe
 
 ## Quick start
 
-Download `AgentAudio-macOS.dmg` from the latest release. The disk image contains:
-
-- `AgentAudioControl.app`
-- an `Applications` shortcut
-- `AgentAudio Tools` with the CLI, drivers, install/update tool, and uninstaller
-
-Open `AgentAudio Tools/Install or Update AgentAudio.command` to install or update the app, CLI, and drivers. Installation requires administrator approval and restarts `coreaudiod`.
-
-From source:
-
-```bash
-make
-sudo make install
-```
-
-Then verify:
-
-```bash
-agentaudio doctor
-agentaudio onboard
-```
-
-## Paste this into a macOS agent
+### Copy this into your agent
 
 ```text
 Set up AgentAudio on this Mac for virtual audio testing.
@@ -53,6 +31,30 @@ Do not use the real microphone or speaker for these tests unless explicitly aske
 ```
 
 GitHub caveat: GitHub's Copilot cloud agent documentation currently says cloud-agent runners support Ubuntu x64 and Windows x64, but not macOS runners. Use the prompt above with a macOS-capable agent, VM, or machine. See [Configure the development environment for agents on GitHub Actions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment).
+
+### Manual setup
+
+Download `AgentAudio-macOS.dmg` from the latest release. The disk image contains:
+
+- `AgentAudioControl.app`
+- an `Applications` shortcut
+- `AgentAudio Tools` with the CLI, drivers, install/update tool, and uninstaller
+
+Open `AgentAudio Tools/Install or Update AgentAudio.command` to install or update the app, CLI, and drivers. Installation requires administrator approval and restarts `coreaudiod`.
+
+From source:
+
+```bash
+make
+sudo make install
+```
+
+Then verify:
+
+```bash
+agentaudio doctor
+agentaudio onboard
+```
 
 ## Control center app
 
