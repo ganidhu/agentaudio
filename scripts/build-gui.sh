@@ -12,6 +12,8 @@ cp app/.build/apple/Products/Release/AgentAudioControl "$APP/Contents/MacOS/Agen
 cp agentaudio "$APP/Contents/Resources/agentaudio"
 for bundle in dist/*.driver; do [ -d "$bundle" ] && cp -R "$bundle" "$APP/Contents/Resources/Drivers/"; done
 cp scripts/loopback-test.sh "$APP/Contents/Resources/scripts/loopback-test.sh"
+for resource_bundle in app/.build/apple/Products/Release/*.bundle; do [ -d "$resource_bundle" ] && cp -R "$resource_bundle" "$APP/Contents/Resources/"; done
+cp assets/AgentAudioLogo.icns "$APP/Contents/Resources/AgentAudioLogo.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -21,6 +23,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>com.ganidhu.agentaudio.control</string>
   <key>CFBundleExecutable</key><string>AgentAudioControl</string>
   <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>AgentAudioLogo</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>

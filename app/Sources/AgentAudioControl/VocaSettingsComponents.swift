@@ -245,30 +245,45 @@ enum VocaSettingsTheme {
 struct VocaBrandMark: View {
     var size: CGFloat = 32
 
+    private static let logoImage: NSImage? = {
+        guard let url = Bundle.module.url(forResource: "AgentAudioLogo", withExtension: "png") else { return nil }
+        return NSImage(contentsOf: url)
+    }()
+
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [VocaSettingsTheme.deepBlack, VocaSettingsTheme.ironGrey],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-            HStack(alignment: .center, spacing: size * 0.055) {
-                ForEach(0..<4, id: \.self) { index in
-                    Capsule(style: .continuous)
-                        .fill(VocaSettingsTheme.accent)
-                        .frame(width: size * 0.075, height: size * CGFloat([0.34, 0.62, 0.46, 0.72][index]))
+        Group {
+            if let image = Self.logoImage {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+            } else {
+                ZStack {
+                    RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [VocaSettingsTheme.deepBlack, VocaSettingsTheme.ironGrey],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                    HStack(alignment: .center, spacing: size * 0.055) {
+                        ForEach(0..<4, id: \.self) { index in
+                            Capsule(style: .continuous)
+                                .fill(VocaSettingsTheme.accent)
+                                .frame(width: size * 0.075, height: size * CGFloat([0.34, 0.62, 0.46, 0.72][index]))
+                        }
+                    }
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+                        .stroke(Color.white.opacity(0.16), lineWidth: 1)
                 }
             }
         }
         .frame(width: size, height: size)
-        .overlay {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .stroke(Color.white.opacity(0.16), lineWidth: 1)
-        }
-        .shadow(color: VocaSettingsTheme.accent.opacity(0.16), radius: size * 0.22, y: size * 0.06)
+        .shadow(color: VocaSettingsTheme.accent.opacity(0.10), radius: size * 0.16, y: size * 0.04)
     }
 }
 

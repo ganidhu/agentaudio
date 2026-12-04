@@ -4,5 +4,5 @@ import PackageDescription
 let package = Package(
     name: "AgentAudioControl",
     platforms: [.macOS(.v14)],
-    targets: [.executableTarget(name: "AgentAudioControl", path: "Sources/AgentAudioControl")]
+    targets: [.executableTarget(name: "AgentAudioControl", path: "Sources/AgentAudioControl", resources: [.process("Resources")])]
 )
