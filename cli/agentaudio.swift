@@ -188,7 +188,7 @@ do {
         try analyzeFile(args[1])
     case "say":
         guard args.count > 1, !args[1].hasPrefix("--") else { usage() }
-        let voice = args.contains("--voice") ? option("--voice", default: "") : nil
+        let voice: String? = args.contains("--voice") ? option("--voice", default: "") : nil
         try sayText(args[1], voice: voice, deviceName: option("--device", default: "AgentAudio"))
     case "tone":
         let frequency = args.count > 1 && !args[1].hasPrefix("--") ? (Double(args[1]) ?? 440) : 440
