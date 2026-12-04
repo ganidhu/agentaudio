@@ -472,6 +472,18 @@ struct ControlSettingsView: View {
                 }
             }
 
+            SettingsGroup("Updates") {
+                SettingsRow(icon: "arrow.triangle.2.circlepath", title: "Update AgentAudio", subtitle: "Downloads the latest DMG and opens its install/update tool, including the CLI and drivers.") {
+                    Button("Update") { Task { await model.openUpdateTool() } }
+                        .buttonStyle(VocaSecondaryButtonStyle())
+                }
+                SettingsDivider()
+                SettingsRow(icon: "trash", title: "Uninstall AgentAudio", subtitle: "Downloads the latest DMG uninstaller so removal behavior stays current.") {
+                    Button("Uninstall") { Task { await model.openUninstallTool() } }
+                        .buttonStyle(VocaSecondaryButtonStyle())
+                }
+            }
+
             SettingsGroup("Onboarding") {
                 SettingsRow(icon: "arrow.counterclockwise", title: "Replay first-run setup", subtitle: "Return to the guided installation, routing, and loopback test flow.") {
                     Button("Replay") { onboardingComplete = false }

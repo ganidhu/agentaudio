@@ -312,6 +312,26 @@ func printCommands() {
     """)
 }
 
+
+func openDmgTool(_ toolName: String) throws {
+    let directory = NSTemporaryDirectory() + "agentaudio-update-\(UUID().uuidString)"
+    try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+    let dmg = directory + "/AgentAudio-macOS.dmg"
+    for (executable, arguments) in [
+        ("/usr/bin/curl", ["-fL", "https://github.com/ganidhu/agentaudio/releases/latest/download/AgentAudio-macOS.dmg", "-o", dmg]),
+        ("/usr/bin/hdiutil", ["attach", "-nobrowse", dmg]),
+        ("/usr/bin/open", ["/Volumes/AgentAudio/AgentAudio Tools/\(toolName)"])
+    ] {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        try process.run()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { throw CLIError.message("\(executable) failed with status \(process.terminationStatus)") }
+    }
+    print("Opened AgentAudio Tools/\(toolName) from the latest DMG.")
+}
+
 func usage() -> Never {
     printBanner()
     printCommands()
@@ -389,8 +409,10 @@ do {
         printBanner()
         print("  AgentAudio installs configurable virtual microphones and speakers so agents can inject prompts, capture app output, and verify real audio behavior end to end.")
         print("  Updates and uninstall tools live inside the AgentAudio DMG toolkit.")
-    case "--update", "--uninstall":
-        print("Use the double-clickable tools inside the AgentAudio DMG: AgentAudio Tools/Install or Update AgentAudio.command and Uninstall AgentAudio.command.")
+    case "--update":
+        try openDmgTool("Install or Update AgentAudio.command")
+    case "--uninstall":
+        try openDmgTool("Uninstall AgentAudio.command")
     case "doctor":
         try doctor()
     case "list":

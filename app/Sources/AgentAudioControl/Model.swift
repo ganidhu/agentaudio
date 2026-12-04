@@ -156,6 +156,18 @@ final class AgentAudioModel: ObservableObject {
         }
     }
 
+    func openUpdateTool() async {
+        await perform("Opening the latest AgentAudio updater") {
+            _ = try await runCLI(["--update"])
+        }
+    }
+
+    func openUninstallTool() async {
+        await perform("Opening the latest AgentAudio uninstaller") {
+            _ = try await runCLI(["--uninstall"])
+        }
+    }
+
     func installDrivers() async -> Bool {
         guard let resources = bundledResources else {
             lastError = "Application resources are unavailable"
