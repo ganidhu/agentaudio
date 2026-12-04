@@ -60,9 +60,28 @@ func findDevice(_ name: String) throws -> AudioDeviceID {
     throw CLIError.message("No audio device matches '\(name)'. Run `agentaudio list`.")
 }
 
-func setDevice(_ deviceID: AudioDeviceID, on unit: AudioUnit) {
+func setDevice(_ deviceID: AudioDeviceID, on unit: AudioUnit) throws {
     var id = deviceID
-    AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &id, UInt32(MemoryLayout<AudioDeviceID>.size))
+    let status = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &id, UInt32(MemoryLayout<AudioDeviceID>.size))
+    guard status == noErr else { throw CLIError.message("Could not select the audio device (OSStatus \(status))") }
+}
+
+func interleavingCopy(_ source: AVAudioPCMBuffer, interleavedFormat: AVAudioFormat) -> AVAudioPCMBuffer? {
+    guard let output = AVAudioPCMBuffer(pcmFormat: interleavedFormat, frameCapacity: source.frameCapacity) else { return nil }
+    output.frameLength = source.frameLength
+    guard let sourceData = source.floatChannelData, let outputData = output.floatChannelData else { return nil }
+    let frames = Int(source.frameLength)
+    let channels = Int(source.format.channelCount)
+    if source.format.isInterleaved {
+        memcpy(outputData[0], sourceData[0], frames * channels * MemoryLayout<Float32>.size)
+    } else {
+        for channel in 0..<channels {
+            for frame in 0..<frames {
+                outputData[0][frame * channels + channel] = sourceData[channel][frame]
+            }
+        }
+    }
+    return output
 }
 
 func playFile(_ path: String, deviceName: String) throws {
@@ -73,7 +92,7 @@ func playFile(_ path: String, deviceName: String) throws {
     let player = AVAudioPlayerNode()
     engine.attach(player)
     guard let outputUnit = engine.outputNode.audioUnit else { throw CLIError.message("Could not access the output audio unit") }
-    setDevice(deviceID, on: outputUnit)
+    try setDevice(deviceID, on: outputUnit)
     engine.connect(player, to: engine.mainMixerNode, format: file.processingFormat)
     try engine.start()
     player.scheduleFile(file, at: nil)
@@ -89,11 +108,15 @@ func recordFile(_ path: String, deviceName: String, seconds: Double) throws {
     let engine = AVAudioEngine()
     let input = engine.inputNode
     guard let inputUnit = input.audioUnit else { throw CLIError.message("Could not access the input audio unit") }
-    setDevice(deviceID, on: inputUnit)
+    try setDevice(deviceID, on: inputUnit)
     let format = input.outputFormat(forBus: 0)
-    let file = try AVAudioFile(forWriting: url, settings: format.settings)
+    guard let fileFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: format.sampleRate, channels: format.channelCount, interleaved: true) else {
+        throw CLIError.message("Could not create the recording format")
+    }
+    let file = try AVAudioFile(forWriting: url, settings: fileFormat.settings)
     input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
-        try? file.write(from: buffer)
+        guard let interleaved = interleavingCopy(buffer, interleavedFormat: fileFormat) else { return }
+        try? file.write(from: interleaved)
     }
     try engine.start()
     Thread.sleep(forTimeInterval: seconds)

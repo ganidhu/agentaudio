@@ -48,7 +48,7 @@ private let gLog = Logger(subsystem: "__AA_BUNDLE_ID__", category: "driver")
 // These live in AudioServerPlugIn.h / CFPlugInCOM.h as C macros that Swift can't
 // import, so we recreate them here.
 private let kIOOpReadInput: UInt32 = 0x7265_6164 // 'read'
-private let kIOOpWriteMix: UInt32 = 0x776D_6978 // 'wmix'
+private let kIOOpWriteMix: UInt32 = 0x7269_7465 // 'rite'
 
 private func makeUUID(_ s: String) -> CFUUID { CFUUIDCreateFromString(kCFAllocatorDefault, s as CFString) }
 private let gTypeUUID        = makeUUID("443ABAB8-E7B3-491A-B985-BEB9187030DB") // kAudioServerPlugInTypeUUID
