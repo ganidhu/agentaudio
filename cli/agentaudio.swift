@@ -114,14 +114,17 @@ func recordFile(_ path: String, deviceName: String, seconds: Double) throws {
         throw CLIError.message("Could not create the recording format")
     }
     let file = try AVAudioFile(forWriting: url, settings: fileFormat.settings)
+    final class WriteFailureBox { var failure: Error? }
+    let writeFailure = WriteFailureBox()
     input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
         guard let interleaved = interleavingCopy(buffer, interleavedFormat: fileFormat) else { return }
-        try? file.write(from: interleaved)
+        do { try file.write(from: interleaved) } catch { writeFailure.failure = error }
     }
     try engine.start()
     Thread.sleep(forTimeInterval: seconds)
     engine.stop()
     input.removeTap(onBus: 0)
+    if let failure = writeFailure.failure { throw failure }
 }
 
 func writeTone(path: String, frequency: Double, seconds: Double, sampleRate: Double = 48_000) throws {
