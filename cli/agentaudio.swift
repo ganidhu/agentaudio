@@ -210,14 +210,15 @@ func analyzeFile(_ path: String) throws {
     print(String(format: "duration=%.3fs peak=%.6f rms=%.6f", Double(frames) / file.processingFormat.sampleRate, peak, rms))
 }
 
-func sayText(_ text: String, voice: String?, deviceName: String) throws {
+func sayText(_ text: String, voice: String?, rate: String?, deviceName: String) throws {
     let temp = NSTemporaryDirectory() + "agentaudio-speech.aiff"
     try? FileManager.default.removeItem(atPath: temp)
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/say")
     var arguments = ["-o", temp]
     if let voice, !voice.isEmpty { arguments += ["-v", voice] }
-    if let rate = ProcessInfo.processInfo.environment["AGENTAUDIO_SPEECH_RATE"], !rate.isEmpty { arguments += ["-r", rate] }
+    let selectedRate = rate ?? ProcessInfo.processInfo.environment["AGENTAUDIO_SPEECH_RATE"]
+    if let selectedRate, !selectedRate.isEmpty { arguments += ["-r", selectedRate] }
     arguments.append(text)
     process.arguments = arguments
     try process.run()
@@ -236,7 +237,7 @@ func usage() -> Never {
       agentaudio record <output.wav> [--device AgentAudio] [--seconds 5]
       agentaudio tone [frequency] [--seconds 2] [--device AgentAudio]
       agentaudio analyze <audio-file>
-      agentaudio say "text to speak" [--voice Samantha] [--device AgentAudio]
+      agentaudio say "text to speak" [--voice Samantha] [--rate 180] [--device AgentAudio]
       agentaudio speak "text to speak"  # alias for say
     """)
     exit(0)
@@ -272,7 +273,8 @@ do {
         let voice: String? = args.contains("--voice") ? option("--voice", default: "") : nil
         var text = args[1]
         if text == "-", let stdin = String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8) { text = stdin }
-        try sayText(text, voice: voice, deviceName: option("--device", default: "AgentAudio"))
+        let rate: String? = args.contains("--rate") ? option("--rate", default: "") : nil
+        try sayText(text, voice: voice, rate: rate, deviceName: option("--device", default: "AgentAudio"))
     case "tone":
         let frequency = args.count > 1 && !args[1].hasPrefix("--") ? (Double(args[1]) ?? 440) : 440
         let seconds = Double(option("--seconds", default: "2")) ?? 2

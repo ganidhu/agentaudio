@@ -74,7 +74,7 @@ agentaudio record response.wav --device "AgentAudio 2" --seconds 8
 agentaudio analyze response.wav
 ```
 
-Set `AGENTAUDIO_SPEECH_RATE` to change native TTS speed, or pass `--voice` for a named macOS voice.
+Pass `--rate` or set `AGENTAUDIO_SPEECH_RATE` to change native TTS speed, and pass `--voice` for a named macOS voice.
 
 For full-duplex tests, use two devices as separate rigs: set the app input to `AgentAudio 1` and its output to `AgentAudio 2`. Playing into `AgentAudio 1` output injects microphone audio; recording `AgentAudio 2` input captures only the app response, without mixing the injected prompt into the capture.
 
