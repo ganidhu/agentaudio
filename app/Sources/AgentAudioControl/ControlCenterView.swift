@@ -645,6 +645,11 @@ struct ActivityCard: View {
         if flattened.contains("No audio device matches") {
             return "No matching AgentAudio device is installed"
         }
+        if flattened.contains("silent capture") {
+            let suffix = flattened.components(separatedBy: "silent capture").last?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return suffix.isEmpty ? "Loopback self-test captured silence" : "Loopback self-test captured silence \(suffix)"
+        }
         if flattened.count <= 150 { return flattened }
         return String(flattened.prefix(147)) + "…"
     }
