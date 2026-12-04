@@ -1,0 +1,152 @@
+import AVFoundation
+import CoreAudio
+import Foundation
+
+struct Device {
+    let id: AudioDeviceID
+    let name: String
+}
+
+enum CLIError: Error, CustomStringConvertible {
+    case message(String)
+    var description: String {
+        switch self { case .message(let text): text }
+    }
+}
+
+func propertySize(_ object: AudioObjectID, _ selector: AudioObjectPropertySelector, scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) throws -> UInt32 {
+    var address = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+    var size: UInt32 = 0
+    let status = AudioObjectGetPropertyDataSize(object, &address, 0, nil, &size)
+    guard status == noErr else { throw CLIError.message("CoreAudio size query failed: \(status)") }
+    return size
+}
+
+func devices() throws -> [Device] {
+    let size = try propertySize(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDevices)
+    let count = Int(size) / MemoryLayout<AudioDeviceID>.size
+    var ids = [AudioDeviceID](repeating: 0, count: count)
+    let status = ids.withUnsafeMutableBytes { ptr in
+        AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain), 0, nil, size, ptr.baseAddress!)
+    }
+    guard status == noErr else { throw CLIError.message("CoreAudio device query failed: \(status)") }
+    return ids.map { Device(id: $0, name: deviceName($0)) }
+}
+
+func deviceName(_ id: AudioDeviceID) -> String {
+    var address = AudioObjectPropertyAddress(mSelector: kAudioObjectPropertyName, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+    var name: CFString = "" as CFString
+    var size = UInt32(MemoryLayout<CFString>.size)
+    let status = withUnsafeMutablePointer(to: &name) { ptr in
+        AudioObjectGetPropertyData(id, &address, 0, nil, size, ptr)
+    }
+    return status == noErr ? name as String : "Device \(id)"
+}
+
+func findDevice(_ name: String) throws -> AudioDeviceID {
+    let all = try devices()
+    if let exact = all.first(where: { $0.name == name }) { return exact.id }
+    if let partial = all.first(where: { $0.name.localizedCaseInsensitiveContains(name) }) { return partial.id }
+    throw CLIError.message("No audio device matches '\(name)'. Run `agentaudio list`.")
+}
+
+func setDevice(_ deviceID: AudioDeviceID, on unit: AudioUnit) {
+    var id = deviceID
+    AudioUnitSetProperty(unit, kAudioOutputUnitPropertyCurrentDevice, kAudioUnitScope_Global, 0, &id, UInt32(MemoryLayout<AudioDeviceID>.size))
+}
+
+func playFile(_ path: String, deviceName: String) throws {
+    let url = URL(fileURLWithPath: path)
+    let file = try AVAudioFile(forReading: url)
+    let deviceID = try findDevice(deviceName)
+    let engine = AVAudioEngine()
+    let player = AVAudioPlayerNode()
+    engine.attach(player)
+    setDevice(deviceID, on: engine.outputNode.audioUnit)
+    engine.connect(player, to: engine.mainMixerNode, format: file.processingFormat)
+    engine.connect(engine.mainMixerNode, to: engine.outputNode, format: nil)
+    try engine.start()
+    player.scheduleFile(file, at: nil)
+    player.play()
+    let duration = Double(file.length) / file.processingFormat.sampleRate
+    Thread.sleep(forTimeInterval: duration + 0.35)
+    engine.stop()
+}
+
+func recordFile(_ path: String, deviceName: String, seconds: Double) throws {
+    let url = URL(fileURLWithPath: path)
+    let deviceID = try findDevice(deviceName)
+    let engine = AVAudioEngine()
+    let input = engine.inputNode
+    setDevice(deviceID, on: input.audioUnit)
+    let format = input.outputFormat(forBus: 0)
+    let file = try AVAudioFile(forWriting: url, settings: format.settings)
+    input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
+        try? file.write(from: buffer)
+    }
+    try engine.start()
+    Thread.sleep(forTimeInterval: seconds)
+    engine.stop()
+    input.removeTap(onBus: 0)
+}
+
+func writeTone(path: String, frequency: Double, seconds: Double, sampleRate: Double = 48_000) throws {
+    let frames = AVAudioFrameCount(seconds * sampleRate)
+    guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: 2, interleaved: true),
+          let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else { throw CLIError.message("Could not create tone buffer") }
+    buffer.frameLength = frames
+    let samples = buffer.floatChannelData!
+    for frame in 0..<Int(frames) {
+        let envelope = min(1, min(Double(frame) / (sampleRate * 0.02), Double(Int(frames) - frame) / (sampleRate * 0.05)))
+        let value = Float(sin(2 * .pi * frequency * Double(frame) / sampleRate) * 0.35 * envelope)
+        samples[0][frame] = value
+        samples[1][frame] = value
+    }
+    let file = try AVAudioFile(forWriting: URL(fileURLWithPath: path), settings: format.settings)
+    try file.write(from: buffer)
+}
+
+func usage() -> Never {
+    print("""
+    agentaudio — virtual audio test helper
+    Usage:
+      agentaudio list
+      agentaudio play <audio-file> [--device AgentAudio]
+      agentaudio record <output.wav> [--device AgentAudio] [--seconds 5]
+      agentaudio tone [frequency] [--seconds 2] [--device AgentAudio]
+    """)
+    exit(0)
+}
+
+let args = Array(CommandLine.arguments.dropFirst())
+guard let command = args.first else { usage() }
+
+func option(_ name: String, default fallback: String) -> String {
+    guard let index = args.firstIndex(of: name), args.indices.contains(index + 1) else { return fallback }
+    return args[index + 1]
+}
+
+do {
+    switch command {
+    case "list":
+        for device in try devices() { print("\(device.id)\t\(device.name)") }
+    case "play":
+        guard args.count > 1 else { usage() }
+        try playFile(args[1], deviceName: option("--device", default: "AgentAudio"))
+    case "record":
+        guard args.count > 1 else { usage() }
+        try recordFile(args[1], deviceName: option("--device", default: "AgentAudio"), seconds: Double(option("--seconds", default: "5")) ?? 5)
+    case "tone":
+        let frequency = Double(args.dropFirst().first(where: { !$0.hasPrefix("--") }) ?? "440") ?? 440
+        let seconds = Double(option("--seconds", default: "2")) ?? 2
+        let temp = NSTemporaryDirectory() + "agentaudio-tone.wav"
+        try writeTone(path: temp, frequency: frequency, seconds: seconds)
+        try playFile(temp, deviceName: option("--device", default: "AgentAudio"))
+        try? FileManager.default.removeItem(atPath: temp)
+    default:
+        usage()
+    }
+} catch {
+    fputs("agentaudio: \(error)\n", stderr)
+    exit(1)
+}
