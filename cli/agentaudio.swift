@@ -319,7 +319,7 @@ do {
         guard args.count > 1 else { usage() }
         try analyzeFile(args[1])
     case "say", "speak":
-        guard args.count > 1, !args[1].hasPrefix("--") else { usage() }
+        guard args.count > 1, !["--device", "--voice", "--rate"].contains(args[1]) else { usage() }
         let voice: String? = args.contains("--voice") ? option("--voice", default: "") : nil
         var text = args[1]
         if text == "-", let stdin = String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8) { text = stdin }

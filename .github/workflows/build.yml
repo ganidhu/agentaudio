@@ -12,13 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: make DEVICES=2
       - run: ./agentaudio list || true
+      - run: zip -qry agentaudio-macos-universal.zip dist agentaudio scripts README.md LICENSE
       - uses: actions/upload-artifact@v4
         with:
           name: agentaudio-build
-          path: |
-            dist/*.driver
-            dist/AgentAudioControl.app
-            agentaudio
-            scripts/*.sh
-            README.md
-            LICENSE
+          path: agentaudio-macos-universal.zip

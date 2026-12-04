@@ -239,7 +239,7 @@ struct InjectView: View {
                             Task { await model.speak(text, device: selectedDevice, voice: voice, rate: rate) }
                         }
                         .buttonStyle(VocaKeycapPrimaryButtonStyle())
-                        .disabled(model.isBusy || selectedDevice.isEmpty)
+                        .disabled(selectedDevice.isEmpty)
                     }
                 }
                 .padding(22)
@@ -249,7 +249,7 @@ struct InjectView: View {
                 SettingsRow(icon: "doc.waveform", title: "Play prerecorded audio", subtitle: "Use WAV, AIFF, or another AVAudioFile-compatible fixture as microphone input.") {
                     Button("Choose file…") { chooseFile() }
                         .buttonStyle(VocaSecondaryButtonStyle())
-                        .disabled(model.isBusy || selectedDevice.isEmpty)
+                        .disabled(selectedDevice.isEmpty)
                 }
                 SettingsDivider()
                 SettingsRow(icon: "sine.wave", title: "Generate a tone", subtitle: "Useful for fast loopback and level verification.") {
@@ -258,7 +258,7 @@ struct InjectView: View {
                             .frame(width: 150)
                         Button("Tone") { Task { await model.tone(frequency, seconds: toneSeconds, device: selectedDevice) } }
                             .buttonStyle(VocaSecondaryButtonStyle())
-                            .disabled(model.isBusy || selectedDevice.isEmpty)
+                            .disabled(selectedDevice.isEmpty)
                     }
                 }
             }
@@ -275,7 +275,7 @@ struct InjectView: View {
 
     private func syncDevice() {
         if selectedDevice.isEmpty || !model.devices.map(\.name).contains(selectedDevice) {
-            selectedDevice = model.devices.first?.name ?? ""
+            selectedDevice = model.devices.first(where: { $0.name.contains("1") })?.name ?? model.devices.first?.name ?? ""
         }
     }
 
@@ -293,9 +293,6 @@ struct CaptureView: View {
     @EnvironmentObject private var model: AgentAudioModel
     @State private var selectedDevice = ""
     @State private var seconds = 6.0
-    @State private var result = ""
-    @State private var transcript = ""
-    @State private var lastFile: URL?
 
     var body: some View {
         SettingsPage(title: "Capture", subtitle: "Record what an app sends to a virtual output and inspect the resulting audio signal.") {
@@ -308,7 +305,7 @@ struct CaptureView: View {
                             .foregroundStyle(VocaSettingsTheme.secondaryText)
                     }
                     HStack {
-                        Text(lastFile?.path ?? "Captures are saved in Documents/AgentAudio")
+                        Text(model.lastCaptureURL?.path ?? "Captures are saved in Documents/AgentAudio")
                             .font(.system(size: 12))
                             .foregroundStyle(VocaSettingsTheme.secondaryText)
                             .lineLimit(1)
@@ -317,9 +314,9 @@ struct CaptureView: View {
                         Button(model.isBusy ? "Working…" : "Record") {
                             Task {
                                 if let url = await model.record(device: selectedDevice, seconds: seconds) {
-                                    lastFile = url
-                                    result = await model.analyze(url.path) ?? ""
-                                    transcript = await model.transcribe(url) ?? ""
+                                    model.lastCaptureURL = url
+                                    model.captureAnalysis = await model.analyze(url.path) ?? ""
+                                    model.captureTranscript = await model.transcribe(url) ?? ""
                                 }
                             }
                         }
@@ -330,10 +327,10 @@ struct CaptureView: View {
                 .padding(22)
             }
 
-            if !result.isEmpty {
+            if !model.captureAnalysis.isEmpty {
                 SettingsGroup("Analysis") {
                     VStack(alignment: .leading, spacing: 10) {
-                        Label(result, systemImage: "waveform")
+                        Label(model.captureAnalysis, systemImage: "waveform")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(VocaSettingsTheme.primaryText)
                         Text("A nonzero peak means the virtual output ring captured audio. Use the second device for isolated response capture during full-duplex tests.")
@@ -344,10 +341,10 @@ struct CaptureView: View {
                 }
             }
 
-            if !transcript.isEmpty {
+            if !model.captureTranscript.isEmpty {
                 SettingsGroup("Speech transcription") {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(transcript)
+                        Text(model.captureTranscript)
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(VocaSettingsTheme.primaryText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -367,7 +364,7 @@ struct CaptureView: View {
 
     private func syncDevice() {
         if selectedDevice.isEmpty || !model.devices.map(\.name).contains(selectedDevice) {
-            selectedDevice = model.devices.count > 1 ? model.devices[1].name : (model.devices.first?.name ?? "")
+            selectedDevice = model.devices.first(where: { $0.name.contains("2") })?.name ?? (model.devices.count > 1 ? model.devices[1].name : (model.devices.first?.name ?? ""))
         }
     }
 }

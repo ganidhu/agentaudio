@@ -9,4 +9,10 @@ sleep 0.4
 agentaudio tone 660 --seconds 1.5 --device "$DEVICE"
 wait "$recorder"
 afinfo "$OUT" || true
-agentaudio analyze "$OUT"
+analysis="$(agentaudio analyze "$OUT")"
+echo "$analysis"
+peak="$(printf '%s' "$analysis" | sed -n 's/.*peak=\([0-9.]*\).*/\1/p')"
+awk -v peak="$peak" 'BEGIN { if (peak + 0 <= 0.000001) exit 1 }' || {
+  echo "loopback-test: silent capture (peak=$peak)" >&2
+  exit 1
+}

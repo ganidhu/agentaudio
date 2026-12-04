@@ -20,6 +20,10 @@ final class AgentAudioModel: ObservableObject {
     @Published var activity: [String] = []
     @Published var lastError: String?
     @Published var isBusy = false
+    @Published var captureAnalysis = ""
+    @Published var captureTranscript = ""
+    @Published var lastCaptureURL: URL?
+    private var busyOperations = 0
 
     var bundledResources: URL? { Bundle.main.resourceURL }
 
@@ -130,8 +134,8 @@ final class AgentAudioModel: ObservableObject {
             return nil
         }
         let outputPath = NSTemporaryDirectory() + "agentaudio-gui-loopback.wav"
-        isBusy = true
-        defer { isBusy = false }
+        beginBusy()
+        defer { endBusy() }
         do {
             var environment = ProcessInfo.processInfo.environment
             if let cliURL {
@@ -195,8 +199,8 @@ final class AgentAudioModel: ObservableObject {
     }
 
     private func perform(_ description: String, operation: () async throws -> Void) async {
-        isBusy = true
-        defer { isBusy = false }
+        beginBusy()
+        defer { endBusy() }
         do {
             try await operation()
             log(description)
@@ -205,6 +209,16 @@ final class AgentAudioModel: ObservableObject {
             lastError = error.localizedDescription
             log("\(description) failed: \(error.localizedDescription)")
         }
+    }
+
+    private func beginBusy() {
+        busyOperations += 1
+        isBusy = true
+    }
+
+    private func endBusy() {
+        busyOperations = max(0, busyOperations - 1)
+        isBusy = busyOperations > 0
     }
 
     private func runCLI(_ arguments: [String]) async throws -> String {
@@ -260,6 +274,7 @@ final class AgentAudioModel: ObservableObject {
         return await withCheckedContinuation { continuation in
             let request = SFSpeechURLRecognitionRequest(url: url)
             request.shouldReportPartialResults = false
+            request.requiresOnDeviceRecognition = true
             recognizer.recognitionTask(with: request) { result, error in
                 if let result, result.isFinal, box.claim() {
                     continuation.resume(returning: result.bestTranscription.formattedString)
