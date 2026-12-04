@@ -30,6 +30,7 @@ Then select **AgentAudio** in System Settings → Sound, or address it directly 
 ```bash
 agentaudio list
 agentaudio tone 440 --seconds 2
+agentaudio say "hello, this is a microphone test"
 agentaudio play speech.wav --device AgentAudio
 agentaudio record captured.wav --device AgentAudio --seconds 5
 ```

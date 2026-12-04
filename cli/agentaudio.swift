@@ -135,6 +135,22 @@ func analyzeFile(_ path: String) throws {
     print(String(format: "duration=%.3fs peak=%.6f rms=%.6f", Double(frames) / file.processingFormat.sampleRate, peak, rms))
 }
 
+func sayText(_ text: String, voice: String?, deviceName: String) throws {
+    let temp = NSTemporaryDirectory() + "agentaudio-speech.aiff"
+    try? FileManager.default.removeItem(atPath: temp)
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/say")
+    var arguments = ["-o", temp]
+    if let voice, !voice.isEmpty { arguments += ["-v", voice] }
+    arguments.append(text)
+    process.arguments = arguments
+    try process.run()
+    process.waitUntilExit()
+    guard process.terminationStatus == 0 else { throw CLIError.message("macOS speech synthesis failed") }
+    try playFile(temp, deviceName: deviceName)
+    try? FileManager.default.removeItem(atPath: temp)
+}
+
 func usage() -> Never {
     print("""
     agentaudio — virtual audio test helper
@@ -144,6 +160,7 @@ func usage() -> Never {
       agentaudio record <output.wav> [--device AgentAudio] [--seconds 5]
       agentaudio tone [frequency] [--seconds 2] [--device AgentAudio]
       agentaudio analyze <audio-file>
+      agentaudio say "text to speak" [--voice Samantha] [--device AgentAudio]
     """)
     exit(0)
 }
@@ -169,6 +186,10 @@ do {
     case "analyze":
         guard args.count > 1 else { usage() }
         try analyzeFile(args[1])
+    case "say":
+        guard args.count > 1, !args[1].hasPrefix("--") else { usage() }
+        let voice = args.contains("--voice") ? option("--voice", default: "") : nil
+        try sayText(args[1], voice: voice, deviceName: option("--device", default: "AgentAudio"))
     case "tone":
         let frequency = args.count > 1 && !args[1].hasPrefix("--") ? (Double(args[1]) ?? 440) : 440
         let seconds = Double(option("--seconds", default: "2")) ?? 2
