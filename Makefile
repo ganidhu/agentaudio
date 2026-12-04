@@ -1,6 +1,6 @@
 CLI_SRC := cli/agentaudio.swift
 HAL_DIR := /Library/Audio/Plug-Ins/HAL
-DEVICES ?= 1
+DEVICES ?= 2
 
 .PHONY: all driver cli install uninstall reload clean
 all: driver cli
