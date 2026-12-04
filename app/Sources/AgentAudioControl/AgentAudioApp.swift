@@ -18,7 +18,6 @@ struct AgentAudioControlApp: App {
                 .frame(minWidth: 1080, minHeight: 720)
         }
         .windowStyle(.hiddenTitleBar)
-        .windowToolbarStyle(.unifiedCompact)
     }
 }
 
@@ -35,8 +34,35 @@ struct RootView: View {
             }
         }
         .background(VocaSettingsTheme.canvas)
+        .background(WindowConfigurator())
         .task {
             await model.refreshDevices()
         }
+    }
+}
+
+struct WindowConfigurator: NSViewRepresentable {
+    func makeNSView(context: Context) -> WindowConfiguratorView {
+        WindowConfiguratorView()
+    }
+
+    func updateNSView(_ nsView: WindowConfiguratorView, context: Context) {
+        nsView.configureWindow()
+    }
+}
+
+final class WindowConfiguratorView: NSView {
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        configureWindow()
+    }
+
+    func configureWindow() {
+        guard let window else { return }
+        window.styleMask.insert(.fullSizeContentView)
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = true
+        window.toolbar = nil
     }
 }

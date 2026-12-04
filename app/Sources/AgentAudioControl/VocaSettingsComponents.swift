@@ -515,11 +515,14 @@ struct SettingsPage<Content: View>: View {
                 .tracking(-1.35)
                 .foregroundStyle(VocaSettingsTheme.primaryText)
 
-            Text(subtitle ?? defaultSubtitle)
-                .font(.system(size: 14.5, weight: .regular))
-                .foregroundStyle(VocaSettingsTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 610, alignment: .leading)
+            let resolvedSubtitle = subtitle ?? defaultSubtitle
+            if !resolvedSubtitle.isEmpty {
+                Text(resolvedSubtitle)
+                    .font(.system(size: 14.5, weight: .regular))
+                    .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 610, alignment: .leading)
+            }
         }
         .padding(.leading, 1)
         .padding(.bottom, 3)

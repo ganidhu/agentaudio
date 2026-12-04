@@ -38,6 +38,7 @@ struct ControlCenterView: View {
                 .background(VocaSettingsTheme.canvas)
         }
         .background(VocaSettingsTheme.windowShell)
+        .ignoresSafeArea(.container, edges: .top)
     }
 
     @ViewBuilder
@@ -67,10 +68,6 @@ struct ControlSidebar: View {
                         .font(.system(size: 14.5, weight: .semibold))
                         .tracking(-0.2)
                         .foregroundStyle(VocaSettingsTheme.primaryText)
-                    Text("CONTROL CENTER")
-                        .font(.system(size: 8.5, weight: .bold))
-                        .tracking(1.25)
-                        .foregroundStyle(VocaSettingsTheme.tertiaryText)
                 }
                 Spacer(minLength: 0)
             }
@@ -161,7 +158,7 @@ struct DashboardView: View {
     @EnvironmentObject private var model: AgentAudioModel
 
     var body: some View {
-        SettingsPage(title: "Dashboard", subtitle: "A live control deck for virtual microphones, virtual speakers, and agent audio tests.") {
+        SettingsPage(title: "Dashboard", subtitle: "") {
             HStack(spacing: 18) {
                 MetricCard(title: "Virtual devices", value: "\(model.devices.count)", icon: "hifispeaker.2.fill")
                 MetricCard(title: "Input streams", value: "\(model.devices.reduce(0) { $0 + $1.inputs })", icon: "mic.fill")
@@ -194,13 +191,13 @@ struct MetricCard: View {
     let icon: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(VocaSettingsTheme.accentText)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(VocaSettingsTheme.primaryText)
             Spacer()
             Text(value)
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 32, weight: .bold))
                 .tracking(-1)
                 .foregroundStyle(VocaSettingsTheme.primaryText)
             Text(title.uppercased())
@@ -208,8 +205,9 @@ struct MetricCard: View {
                 .tracking(1)
                 .foregroundStyle(VocaSettingsTheme.tertiaryText)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(VocaSettingsTheme.card))
         .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
         .shadow(color: VocaSettingsTheme.cardShadow.opacity(0.5), radius: 16, y: 8)
@@ -572,12 +570,15 @@ struct ControlSettingsView: View {
 struct ActivityCard: View {
     @EnvironmentObject private var model: AgentAudioModel
     @State private var expanded = false
+    @State private var detailVisible = false
+
+    private let detailMaxHeight: CGFloat = 320
 
     var body: some View {
         SettingsGroup("Activity") {
             VStack(alignment: .leading, spacing: 0) {
                 Button {
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) { expanded.toggle() }
+                    toggle()
                 } label: {
                     HStack(spacing: 11) {
                         Image(systemName: expanded ? "chevron.down" : "chevron.right")
@@ -607,7 +608,7 @@ struct ActivityCard: View {
                 }
                 .buttonStyle(.plain)
 
-                if expanded {
+                VStack(alignment: .leading, spacing: 0) {
                     Divider()
                         .overlay(VocaSettingsTheme.divider)
                         .padding(.horizontal, 18)
@@ -637,9 +638,23 @@ struct ActivityCard: View {
                         }
                     }
                     .padding(.bottom, 5)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
+                .frame(maxWidth: .infinity, maxHeight: expanded ? detailMaxHeight : 0, alignment: .top)
+                .clipped()
+                .opacity(detailVisible ? 1 : 0)
+                .allowsHitTesting(expanded)
+                .accessibilityHidden(!expanded)
             }
+        }
+    }
+
+    private func toggle() {
+        if expanded {
+            withAnimation(.easeOut(duration: 0.08)) { detailVisible = false }
+            withAnimation(.spring(response: 0.30, dampingFraction: 0.88).delay(0.04)) { expanded = false }
+        } else {
+            withAnimation(.spring(response: 0.30, dampingFraction: 0.88)) { expanded = true }
+            withAnimation(.easeOut(duration: 0.15).delay(0.11)) { detailVisible = true }
         }
     }
 

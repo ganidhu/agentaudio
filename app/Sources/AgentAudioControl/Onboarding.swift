@@ -57,6 +57,7 @@ struct OnboardingView: View {
             .background(VocaSettingsTheme.canvas)
         }
         .background(VocaSettingsTheme.windowShell)
+        .ignoresSafeArea(.container, edges: .top)
     }
 
     private var rail: some View {
