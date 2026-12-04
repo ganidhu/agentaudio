@@ -3,6 +3,7 @@ import AppKit
 
 private enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
+    case setup
     case install
     case routing
     case firstTest
@@ -12,6 +13,7 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .welcome: return "Welcome"
+        case .setup: return "Setup"
         case .install: return "Install"
         case .routing: return "Routing"
         case .firstTest: return "First test"
@@ -21,6 +23,7 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .welcome: return "waveform"
+        case .setup: return "list.number"
         case .install: return "shippingbox"
         case .routing: return "point.topleft.down.curvedto.point.bottomright.up"
         case .firstTest: return "checkmark.circle"
@@ -96,6 +99,7 @@ struct OnboardingView: View {
     private var content: some View {
         switch step {
         case .welcome: welcome
+        case .setup: setup
         case .install: install
         case .routing: routing
         case .firstTest: firstTest
@@ -116,12 +120,27 @@ struct OnboardingView: View {
         }
     }
 
-    private var install: some View {
+    private var setup: some View {
         OnboardingCard(
             eyebrow: "STEP 1",
-            title: model.devices.isEmpty ? "Install the CLI and virtual device fleet." : "Your virtual devices are live.",
+            title: "Setup happens in three small stages.",
+            subtitle: "The installer keeps the pieces separate conceptually, even though it can run them for you in one approved action."
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                SetupStepRow(number: "1", title: "Install the CLI", detail: "Copies the agentaudio command-line tool agents use for scripted control.")
+                SetupStepRow(number: "2", title: "Install virtual devices", detail: "Adds independent loopback microphone and speaker endpoints to CoreAudio.")
+                SetupStepRow(number: "3", title: "Restart audio services", detail: "macOS audio restarts so the new devices register. Audio may drop briefly, but your Mac does not reboot.")
+            }
+            .frame(maxWidth: 610, alignment: .leading)
+        }
+    }
+
+    private var install: some View {
+        OnboardingCard(
+            eyebrow: "STEP 2",
+            title: model.devices.isEmpty ? "Install the audio test bench." : "Your virtual devices are live.",
             subtitle: model.devices.isEmpty
-                ? "The app can install two bundled duplex loopback devices. macOS will ask for administrator approval because CoreAudio drivers live in a system directory."
+                ? "One approved install copies the CLI and drivers, then restarts macOS audio services so CoreAudio can register the fleet. Audio may drop briefly; your Mac does not reboot."
                 : "CoreAudio can see the AgentAudio fleet. Each device is independent, so injected prompts and captured responses do not bleed into each other."
         ) {
             VStack(alignment: .leading, spacing: 16) {
@@ -160,7 +179,7 @@ struct OnboardingView: View {
 
     private var routing: some View {
         OnboardingCard(
-            eyebrow: "STEP 2",
+            eyebrow: "STEP 3",
             title: "Use one rig for input and another for output.",
             subtitle: "This is the small mental model that makes AgentAudio powerful: the loop inside each device moves audio forward, while separate devices keep prompts and responses isolated."
         ) {
@@ -175,7 +194,7 @@ struct OnboardingView: View {
 
     private var firstTest: some View {
         OnboardingCard(
-            eyebrow: "STEP 3",
+            eyebrow: "STEP 4",
             title: testPassed ? "Audio made the round trip." : "Prove the loop with one click.",
             subtitle: testPassed
                 ? "The tone was injected into the virtual output and captured on the virtual input with a clear nonzero signal."
@@ -340,6 +359,36 @@ struct AgentPromptCard: View {
     static let prompt = """
     Set up AgentAudio on this Mac for virtual audio testing. Download and unzip the latest release from https://github.com/ganidhu/agentaudio/releases/latest/download/agentaudio-macos-universal.zip, run ./scripts/install-prebuilt.sh with administrator approval, then verify with agentaudio doctor and agentaudio list. Use AgentAudio 1 as the app microphone/input rig and AgentAudio 2 as the app speaker/output rig. Inject prompts with agentaudio speak or agentaudio play into AgentAudio 1. Capture responses with agentaudio record from AgentAudio 2 and inspect them with agentaudio analyze. Run ./scripts/loopback-test.sh "AgentAudio 1" and report the measured peak/RMS before claiming setup works. Do not use the real microphone or speaker unless explicitly asked.
     """
+}
+
+struct SetupStepRow: View {
+    let number: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Text(number)
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(VocaSettingsTheme.deepBlack)
+                .frame(width: 24, height: 24)
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(VocaSettingsTheme.accent))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(VocaSettingsTheme.primaryText)
+                Text(detail)
+                    .font(.system(size: 12))
+                    .foregroundStyle(VocaSettingsTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.68)))
+        .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+    }
 }
 
 struct CapabilityStrip: View {
