@@ -3,7 +3,8 @@ import AppKit
 
 private enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
-    case setup
+    case cli
+    case devices
     case install
     case routing
     case firstTest
@@ -13,7 +14,8 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .welcome: return "Welcome"
-        case .setup: return "Setup"
+        case .cli: return "CLI"
+        case .devices: return "Devices"
         case .install: return "Install"
         case .routing: return "Routing"
         case .firstTest: return "First test"
@@ -23,7 +25,8 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .welcome: return "waveform"
-        case .setup: return "list.number"
+        case .cli: return "terminal"
+        case .devices: return "speaker.wave.2"
         case .install: return "shippingbox"
         case .routing: return "point.topleft.down.curvedto.point.bottomright.up"
         case .firstTest: return "checkmark.circle"
@@ -99,7 +102,8 @@ struct OnboardingView: View {
     private var content: some View {
         switch step {
         case .welcome: welcome
-        case .setup: setup
+        case .cli: cli
+        case .devices: devices
         case .install: install
         case .routing: routing
         case .firstTest: firstTest
@@ -120,16 +124,30 @@ struct OnboardingView: View {
         }
     }
 
-    private var setup: some View {
+    private var cli: some View {
         OnboardingCard(
             eyebrow: "STEP 1",
-            title: "Setup happens in three small stages.",
-            subtitle: "The installer keeps the pieces separate conceptually, even though it can run them for you in one approved action."
+            title: "First, agents get a simple CLI.",
+            subtitle: "The agentaudio command is the scriptable control surface for device discovery, speech injection, output capture, and signal analysis."
         ) {
             VStack(alignment: .leading, spacing: 12) {
-                SetupStepRow(number: "1", title: "Install the CLI", detail: "Copies the agentaudio command-line tool agents use for scripted control.")
-                SetupStepRow(number: "2", title: "Install virtual devices", detail: "Adds independent loopback microphone and speaker endpoints to CoreAudio.")
-                SetupStepRow(number: "3", title: "Restart audio services", detail: "macOS audio restarts so the new devices register. Audio may drop briefly, but your Mac does not reboot.")
+                CliIntroRow(command: "agentaudio list", detail: "Discover the registered virtual devices and stream directions.")
+                CliIntroRow(command: "agentaudio speak", detail: "Generate native speech and inject it through a virtual microphone.")
+                CliIntroRow(command: "agentaudio record", detail: "Capture isolated output from a virtual speaker for verification.")
+            }
+            .frame(maxWidth: 610, alignment: .leading)
+        }
+    }
+
+    private var devices: some View {
+        OnboardingCard(
+            eyebrow: "STEP 2",
+            title: "Then CoreAudio gets isolated virtual devices.",
+            subtitle: "Each device is duplex inside itself, while separate devices stay independent so prompts and responses do not bleed into each other."
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                DeviceIntroRow(icon: "mic.fill", title: "AgentAudio 1", detail: "Use this as the microphone rig when injecting prompts into the app under test.")
+                DeviceIntroRow(icon: "speaker.wave.2.fill", title: "AgentAudio 2", detail: "Use this as the speaker rig when recording only the app response.")
             }
             .frame(maxWidth: 610, alignment: .leading)
         }
@@ -137,8 +155,8 @@ struct OnboardingView: View {
 
     private var install: some View {
         OnboardingCard(
-            eyebrow: "STEP 2",
-            title: model.devices.isEmpty ? "Install the audio test bench." : "Your virtual devices are live.",
+            eyebrow: "STEP 3",
+            title: model.devices.isEmpty ? "Install both pieces together." : "Your virtual devices are live.",
             subtitle: model.devices.isEmpty
                 ? "One approved install copies the CLI and drivers, then restarts macOS audio services so CoreAudio can register the fleet. Audio may drop briefly; your Mac does not reboot."
                 : "CoreAudio can see the AgentAudio fleet. Each device is independent, so injected prompts and captured responses do not bleed into each other."
@@ -179,7 +197,7 @@ struct OnboardingView: View {
 
     private var routing: some View {
         OnboardingCard(
-            eyebrow: "STEP 3",
+            eyebrow: "STEP 4",
             title: "Use one rig for input and another for output.",
             subtitle: "This is the small mental model that makes AgentAudio powerful: the loop inside each device moves audio forward, while separate devices keep prompts and responses isolated."
         ) {
@@ -194,7 +212,7 @@ struct OnboardingView: View {
 
     private var firstTest: some View {
         OnboardingCard(
-            eyebrow: "STEP 4",
+            eyebrow: "STEP 5",
             title: testPassed ? "Audio made the round trip." : "Prove the loop with one click.",
             subtitle: testPassed
                 ? "The tone was injected into the virtual output and captured on the virtual input with a clear nonzero signal."
@@ -361,18 +379,46 @@ struct AgentPromptCard: View {
     """
 }
 
-struct SetupStepRow: View {
-    let number: String
+struct CliIntroRow: View {
+    let command: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            Text(command)
+                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .foregroundStyle(VocaSettingsTheme.primaryText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(VocaSettingsTheme.accent.opacity(0.18)))
+            Text(detail)
+                .font(.system(size: 12))
+                .foregroundStyle(VocaSettingsTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(VocaSettingsTheme.controlFill.opacity(0.68)))
+        .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+    }
+}
+
+struct DeviceIntroRow: View {
+    let icon: String
     let title: String
     let detail: String
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Text(number)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
-                .foregroundStyle(VocaSettingsTheme.deepBlack)
-                .frame(width: 24, height: 24)
-                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(VocaSettingsTheme.accent))
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(VocaSettingsTheme.accent)
+                .frame(width: 30, height: 30)
+                .overlay {
+                    Image(systemName: icon)
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(VocaSettingsTheme.deepBlack)
+                }
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(size: 14, weight: .semibold))
