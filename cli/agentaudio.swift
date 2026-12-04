@@ -228,11 +228,57 @@ func sayText(_ text: String, voice: String?, rate: String?, deviceName: String) 
     try? FileManager.default.removeItem(atPath: temp)
 }
 
+func printOnboarding() {
+    print("""
+    AgentAudio quick start
+
+    1. Install the release package:
+       ./scripts/install-prebuilt.sh
+    2. Verify the virtual devices:
+       agentaudio doctor
+    3. For a voice-agent test, use two rigs:
+       app input  = AgentAudio 1
+       app output = AgentAudio 2
+    4. Inject speech into the app microphone:
+       agentaudio say "hello microphone test" --device "AgentAudio 1"
+    5. Capture the app response:
+       agentaudio record response.wav --device "AgentAudio 2" --seconds 8
+       agentaudio analyze response.wav
+
+    Useful generators:
+       agentaudio speak "native macOS TTS" --device "AgentAudio 1"
+       printf "long prompt" | agentaudio speak - --device "AgentAudio 1"
+       agentaudio tone 660 --seconds 2 --device "AgentAudio 1"
+       agentaudio play prompt.wav --device "AgentAudio 1"
+    """)
+}
+
+func doctor() throws {
+    let agents = try devices().filter { $0.name.contains("AgentAudio") }
+    if agents.isEmpty {
+        print("FAIL: no AgentAudio devices are installed. Run ./scripts/install-prebuilt.sh")
+        exit(1)
+    }
+    var healthy = true
+    for device in agents {
+        let inputs = streamCount(device.id, scope: kAudioObjectPropertyScopeInput)
+        let outputs = streamCount(device.id, scope: kAudioObjectPropertyScopeOutput)
+        let ok = inputs > 0 && outputs > 0
+        healthy = healthy && ok
+        print("\(ok ? "PASS" : "FAIL"): \(device.name) inputs=\(inputs) outputs=\(outputs)")
+    }
+    if agents.count == 1 { print("WARN: one device works, but two devices are recommended for isolated mic/output tests") }
+    if !healthy { exit(1) }
+    print("AgentAudio is installed. Next: agentaudio onboard")
+}
+
 func usage() -> Never {
     print("""
     agentaudio — virtual audio test helper
     Usage:
       agentaudio list
+      agentaudio onboard
+      agentaudio doctor
       agentaudio play <audio-file> [--device AgentAudio]
       agentaudio record <output.wav> [--device AgentAudio] [--seconds 5]
       agentaudio tone [frequency] [--seconds 2] [--device AgentAudio]
@@ -253,6 +299,10 @@ func option(_ name: String, default fallback: String) -> String {
 
 do {
     switch command {
+    case "onboard":
+        printOnboarding()
+    case "doctor":
+        try doctor()
     case "list":
         for device in try devices() {
             let inputs = streamCount(device.id, scope: kAudioObjectPropertyScopeInput)

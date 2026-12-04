@@ -44,11 +44,13 @@ make DEVICES=2 SAMPLE_RATE=16000 CHANNELS=1  # voice-agent-style mono devices
 sudo make install     # restarts coreaudiod; use the same DEVICES value if customized
 ```
 
-Then select **AgentAudio** in System Settings → Sound, or address it directly through the CLI.
+Then run `agentaudio doctor` and `agentaudio onboard`. The onboarding output shows the exact two-device mic-injection/output-capture workflow for agents.
 
 ## CLI
 
 ```bash
+agentaudio doctor
+agentaudio onboard
 agentaudio list
 agentaudio tone 440 --seconds 2 --device "AgentAudio 1"
 agentaudio say "hello, this is a microphone test" --device "AgentAudio 1"
