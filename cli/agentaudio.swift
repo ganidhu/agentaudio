@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import CoreAudio
 import Foundation
 
@@ -26,9 +27,10 @@ func devices() throws -> [Device] {
     let size = try propertySize(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDevices)
     let count = Int(size) / MemoryLayout<AudioDeviceID>.size
     var ids = [AudioDeviceID](repeating: 0, count: count)
+    var dataSize = size
     var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
     let status = ids.withUnsafeMutableBytes { ptr in
-        AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, size, ptr.baseAddress!)
+        AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &dataSize, ptr.baseAddress!)
     }
     guard status == noErr else { throw CLIError.message("CoreAudio device query failed: \(status)") }
     return ids.map { Device(id: $0, name: deviceName($0)) }
@@ -39,7 +41,7 @@ func deviceName(_ id: AudioDeviceID) -> String {
     var name: CFString = "" as CFString
     var size = UInt32(MemoryLayout<CFString>.size)
     let status = withUnsafeMutablePointer(to: &name) { ptr in
-        AudioObjectGetPropertyData(id, &address, 0, nil, size, ptr)
+        AudioObjectGetPropertyData(id, &address, 0, nil, &size, ptr)
     }
     return status == noErr ? name as String : "Device \(id)"
 }
@@ -53,7 +55,7 @@ func findDevice(_ name: String) throws -> AudioDeviceID {
 
 func setDevice(_ deviceID: AudioDeviceID, on unit: AudioUnit) {
     var id = deviceID
-    AudioUnitSetProperty(unit, kAudioOutputUnitPropertyCurrentDevice, kAudioUnitScope_Global, 0, &id, UInt32(MemoryLayout<AudioDeviceID>.size))
+    AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &id, UInt32(MemoryLayout<AudioDeviceID>.size))
 }
 
 func playFile(_ path: String, deviceName: String) throws {
@@ -63,7 +65,8 @@ func playFile(_ path: String, deviceName: String) throws {
     let engine = AVAudioEngine()
     let player = AVAudioPlayerNode()
     engine.attach(player)
-    setDevice(deviceID, on: engine.outputNode.audioUnit)
+    guard let outputUnit = engine.outputNode.audioUnit else { throw CLIError.message("Could not access the output audio unit") }
+    setDevice(deviceID, on: outputUnit)
     engine.connect(player, to: engine.mainMixerNode, format: file.processingFormat)
     try engine.start()
     player.scheduleFile(file, at: nil)
@@ -78,7 +81,8 @@ func recordFile(_ path: String, deviceName: String, seconds: Double) throws {
     let deviceID = try findDevice(deviceName)
     let engine = AVAudioEngine()
     let input = engine.inputNode
-    setDevice(deviceID, on: input.audioUnit)
+    guard let inputUnit = input.audioUnit else { throw CLIError.message("Could not access the input audio unit") }
+    setDevice(deviceID, on: inputUnit)
     let format = input.outputFormat(forBus: 0)
     let file = try AVAudioFile(forWriting: url, settings: format.settings)
     input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
