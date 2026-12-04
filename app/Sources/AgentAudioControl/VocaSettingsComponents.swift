@@ -236,12 +236,12 @@ enum VocaSettingsTheme {
 
     static let rowIconFill = adaptive(
         light: NSColor.black.withAlphaComponent(0.04),
-        dark: NSColor.white.withAlphaComponent(0.05)
+        dark: NSColor.white.withAlphaComponent(0.085)
     )
 
     static let rowIconText = adaptive(
         light: NSColor(red: 67.0 / 255.0, green: 80.0 / 255.0, blue: 88.0 / 255.0, alpha: 0.84),
-        dark: NSColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 0.68)
+        dark: NSColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 0.82)
     )
 
     static let accentedRowIconFill = adaptive(

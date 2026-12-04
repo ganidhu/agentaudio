@@ -468,7 +468,7 @@ struct DevicesView: View {
             }
 
             SettingsGroup("Recommended full-duplex routing") {
-                SettingsRow(icon: "mic", title: "Microphone rig", subtitle: "Set the app under test input to AgentAudio 1. Inject TTS, tones, or fixture files here.", accentedIcon: true) { EmptyView() }
+                SettingsRow(icon: "mic", title: "Microphone rig", subtitle: "Set the app under test input to AgentAudio 1. Inject TTS, tones, or fixture files here.") { EmptyView() }
                 SettingsDivider()
                 SettingsRow(icon: "speaker.wave.2", title: "Speaker rig", subtitle: "Set the app under test output to AgentAudio 2. Record this device to capture only the app response.") { EmptyView() }
             }
@@ -588,7 +588,7 @@ struct ActivityCard: View {
                         Circle()
                             .fill(model.lastError == nil ? VocaSettingsTheme.accent : Color.orange)
                             .frame(width: 7, height: 7)
-                        Text(summary)
+                        Text(expanded ? "Recent activity" : summary)
                             .font(.system(size: 12.5, weight: .medium))
                             .foregroundStyle(model.lastError == nil ? VocaSettingsTheme.secondaryText : VocaSettingsTheme.primaryText)
                             .lineLimit(1)
