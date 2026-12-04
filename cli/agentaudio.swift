@@ -2,6 +2,9 @@ import AVFoundation
 import AudioToolbox
 import CoreAudio
 import Foundation
+#if os(macOS)
+import Darwin
+#endif
 
 struct Device {
     let id: AudioDeviceID
@@ -211,7 +214,7 @@ func analyzeFile(_ path: String) throws {
 }
 
 func sayText(_ text: String, voice: String?, rate: String?, deviceName: String) throws {
-    let temp = NSTemporaryDirectory() + "agentaudio-speech.aiff"
+    let temp = NSTemporaryDirectory() + "agentaudio-speech-\(UUID().uuidString).aiff"
     try? FileManager.default.removeItem(atPath: temp)
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/say")
@@ -272,25 +275,125 @@ func doctor() throws {
     print("AgentAudio is installed. Next: agentaudio onboard")
 }
 
-func usage() -> Never {
+let cliVersion = "1.1.0-dev"
+
+func styled(_ text: String, _ code: String) -> String {
+    isatty(STDOUT_FILENO) == 1 ? "\u{001B}[\(code)m\(text)\u{001B}[0m" : text
+}
+
+func printBanner() {
+    print(styled("┌────────────────────────────────────────────┐", "36"))
+    print(styled("│  AGENT·AUDIO  v\(cliVersion)               │", "36"))
+    print(styled("│  virtual audio testing for agents          │", "36"))
+    print(styled("└────────────────────────────────────────────┘", "36"))
+    print()
+}
+
+func printCommands() {
     print("""
-    agentaudio — virtual audio test helper
-    Usage:
-      agentaudio list
-      agentaudio onboard
-      agentaudio doctor
-      agentaudio play <audio-file> [--device AgentAudio]
-      agentaudio record <output.wav> [--device AgentAudio] [--seconds 5]
-      agentaudio tone [frequency] [--seconds 2] [--device AgentAudio]
-      agentaudio analyze <audio-file>
-      agentaudio say "text to speak" [--voice Samantha] [--rate 180] [--device AgentAudio]
-      agentaudio speak "text to speak"  # alias for say
+      Setup
+        agentaudio onboard                 guided agent routing overview
+        agentaudio doctor                  verify the virtual device fleet
+        agentaudio list                    machine-readable device list
+
+      Inject
+        agentaudio speak "text" [--device "AgentAudio 1"] [--voice Samantha] [--rate 180]
+        agentaudio play fixture.wav [--device "AgentAudio 1"]
+        agentaudio tone 660 [--seconds 2] [--device "AgentAudio 1"]
+
+      Capture
+        agentaudio record response.wav [--device "AgentAudio 2"] [--seconds 5]
+        agentaudio analyze response.wav
+
+      Meta
+        agentaudio                         interactive menu
+        agentaudio --about                 project summary
+        agentaudio --version               print version
+        agentaudio --update                open latest DMG updater
+        agentaudio --uninstall             open latest DMG uninstaller
     """)
+}
+
+
+func openDmgTool(_ toolName: String) throws {
+    let directory = NSTemporaryDirectory() + "agentaudio-update-\(UUID().uuidString)"
+    try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+    let dmg = directory + "/AgentAudio-macOS.dmg"
+    for (executable, arguments) in [
+        ("/usr/bin/curl", ["-fL", "https://github.com/ganidhu/agentaudio/releases/latest/download/AgentAudio-macOS.dmg", "-o", dmg]),
+        ("/usr/bin/hdiutil", ["attach", "-nobrowse", dmg]),
+        ("/usr/bin/open", ["/Volumes/AgentAudio/AgentAudio Tools/\(toolName)"])
+    ] {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        try process.run()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { throw CLIError.message("\(executable) failed with status \(process.terminationStatus)") }
+    }
+    print("Opened AgentAudio Tools/\(toolName) from the latest DMG.")
+}
+
+func usage() -> Never {
+    printBanner()
+    printCommands()
     exit(0)
 }
 
+func prompt(_ label: String, fallback: String = "") -> String {
+    print(label, terminator: "")
+    let value = readLine()?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return value.isEmpty ? fallback : value
+}
+
+func interactiveMenu() -> Never {
+    printBanner()
+    while true {
+        print("""
+          [1] Status check             read-only doctor
+          [2] List devices             machine-readable fleet
+          [3] Inject speech            speak through a virtual mic
+          [4] Capture output           record a virtual speaker
+          [5] Analyze audio            peak/RMS for a WAV file
+          [6] Show commands            scriptable CLI reference
+          [q] Quit
+        """)
+        let choice = prompt("\n  Choose: ").lowercased()
+        do {
+            switch choice {
+            case "1": try doctor()
+            case "2":
+                for device in try devices() {
+                    print("  \(styled("✔", "32")) \(device.name) inputs=\(streamCount(device.id, scope: kAudioObjectPropertyScopeInput)) outputs=\(streamCount(device.id, scope: kAudioObjectPropertyScopeOutput))")
+                }
+            case "3":
+                let device = prompt("  Input rig [AgentAudio 1]: ", fallback: "AgentAudio 1")
+                let text = prompt("  Say: ")
+                if !text.isEmpty { try sayText(text, voice: nil, rate: nil, deviceName: device) }
+            case "4":
+                let device = prompt("  Output rig [AgentAudio 2]: ", fallback: "AgentAudio 2")
+                let defaultPath = "response-\(Int(Date().timeIntervalSince1970)).wav"
+                let path = prompt("  Save as [\(defaultPath)]: ", fallback: defaultPath)
+                try recordFile(path, deviceName: device, seconds: 5)
+                try analyzeFile(path)
+            case "5":
+                try analyzeFile(prompt("  Audio file: "))
+            case "6": printCommands()
+            case "q", "quit", "": exit(0)
+            default: print("  Choose 1-6 or q.")
+            }
+        } catch {
+            print("  \(styled("✘", "31")) \(error)")
+        }
+        print()
+    }
+}
+
 let args = Array(CommandLine.arguments.dropFirst())
-guard let command = args.first else { usage() }
+guard let command = args.first else {
+    if isatty(STDIN_FILENO) == 1 && isatty(STDOUT_FILENO) == 1 { interactiveMenu() }
+    usage()
+}
 
 func option(_ name: String, default fallback: String) -> String {
     guard let index = args.firstIndex(of: name), args.indices.contains(index + 1) else { return fallback }
@@ -301,6 +404,18 @@ do {
     switch command {
     case "onboard":
         printOnboarding()
+    case "--help", "help":
+        usage()
+    case "--version", "version":
+        print(cliVersion)
+    case "--about", "about":
+        printBanner()
+        print("  AgentAudio installs configurable virtual microphones and speakers so agents can inject prompts, capture app output, and verify real audio behavior end to end.")
+        print("  Updates and uninstall tools live inside the AgentAudio DMG toolkit.")
+    case "--update":
+        try openDmgTool("Install or Update AgentAudio.command")
+    case "--uninstall":
+        try openDmgTool("Uninstall AgentAudio.command")
     case "doctor":
         try doctor()
     case "list":
@@ -319,7 +434,7 @@ do {
         guard args.count > 1 else { usage() }
         try analyzeFile(args[1])
     case "say", "speak":
-        guard args.count > 1, !args[1].hasPrefix("--") else { usage() }
+        guard args.count > 1, !["--device", "--voice", "--rate"].contains(args[1]) else { usage() }
         let voice: String? = args.contains("--voice") ? option("--voice", default: "") : nil
         var text = args[1]
         if text == "-", let stdin = String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8) { text = stdin }
@@ -328,7 +443,7 @@ do {
     case "tone":
         let frequency = args.count > 1 && !args[1].hasPrefix("--") ? (Double(args[1]) ?? 440) : 440
         let seconds = Double(option("--seconds", default: "2")) ?? 2
-        let temp = NSTemporaryDirectory() + "agentaudio-tone.wav"
+        let temp = NSTemporaryDirectory() + "agentaudio-tone-\(UUID().uuidString).wav"
         try writeTone(path: temp, frequency: frequency, seconds: seconds)
         try playFile(temp, deviceName: option("--device", default: "AgentAudio"))
         try? FileManager.default.removeItem(atPath: temp)

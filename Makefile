@@ -3,12 +3,15 @@ HAL_DIR := /Library/Audio/Plug-Ins/HAL
 DEVICES ?= 2
 
 .PHONY: all driver cli install uninstall reload clean
-all: driver cli
+all: driver cli gui
 
 driver:
 	DEVICES=$(DEVICES) ./scripts/build.sh
 
 cli: agentaudio
+
+gui: driver cli
+	./scripts/build-gui.sh
 
 agentaudio: $(CLI_SRC)
 	rm -rf build-cli
@@ -17,7 +20,7 @@ agentaudio: $(CLI_SRC)
 	lipo -create build-cli/agentaudio-arm64 build-cli/agentaudio-x86_64 -output $@
 	rm -rf build-cli
 
-install: driver cli
+install: driver cli gui
 	for bundle in dist/*.driver; do \
 		sudo rm -rf "$(HAL_DIR)/$$(basename "$$bundle")"; \
 		sudo cp -R "$$bundle" "$(HAL_DIR)/"; \
