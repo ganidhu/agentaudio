@@ -65,7 +65,6 @@ func playFile(_ path: String, deviceName: String) throws {
     engine.attach(player)
     setDevice(deviceID, on: engine.outputNode.audioUnit)
     engine.connect(player, to: engine.mainMixerNode, format: file.processingFormat)
-    engine.connect(engine.mainMixerNode, to: engine.outputNode, format: nil)
     try engine.start()
     player.scheduleFile(file, at: nil)
     player.play()
