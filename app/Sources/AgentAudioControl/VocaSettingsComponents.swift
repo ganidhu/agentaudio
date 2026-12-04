@@ -724,14 +724,14 @@ private struct VocaKeycapPrimaryButton: View {
             .padding(.horizontal, 18)
             .frame(minHeight: 34)
             .background {
-                Capsule(style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(VocaSettingsTheme.limeCream)
                     .overlay {
-                        Capsule(style: .continuous)
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(Color.black.opacity(isPressed ? 0.08 : 0))
                     }
                     .overlay(alignment: .top) {
-                        Capsule(style: .continuous)
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .stroke(Color.white.opacity(isPressed ? 0.10 : 0.34), lineWidth: 1)
                             .padding(0.5)
                             .mask(
@@ -771,7 +771,7 @@ struct VocaPrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 15)
             .frame(height: 32)
             .background(
-                Capsule(style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(VocaSettingsTheme.limeCream)
             )
             .shadow(color: VocaSettingsTheme.limeCream.opacity(configuration.isPressed ? 0.08 : 0.22), radius: 8, y: 3)
@@ -788,11 +788,11 @@ struct VocaSecondaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 13)
             .frame(height: 30)
             .background(
-                Capsule(style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(VocaSettingsTheme.controlFill)
             )
             .overlay {
-                Capsule(style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .stroke(VocaSettingsTheme.border, lineWidth: 1)
             }
             .opacity(configuration.isPressed ? 0.72 : 1)
@@ -805,18 +805,19 @@ struct VocaIconButtonStyle: ButtonStyle {
             .frame(width: 30, height: 30)
             .foregroundStyle(VocaSettingsTheme.primaryText)
             .background(
-                Circle()
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(VocaSettingsTheme.controlFill)
             )
             .overlay {
-                Circle().stroke(VocaSettingsTheme.border, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .stroke(VocaSettingsTheme.border, lineWidth: 1)
             }
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
     }
 }
 
 struct VocaControlSurface: ViewModifier {
-    var cornerRadius: CGFloat = 9
+    var cornerRadius: CGFloat = 7
 
     func body(content: Content) -> some View {
         content
@@ -870,11 +871,11 @@ struct VocaMenuPicker<Option: Hashable>: View {
             .padding(.horizontal, 11)
             .frame(width: width, height: 31)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(VocaSettingsTheme.controlFill)
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .stroke(isExpanded ? VocaSettingsTheme.primaryText.opacity(0.12) : VocaSettingsTheme.border, lineWidth: 1)
             }
             .shadow(color: .black.opacity(isExpanded ? 0.06 : 0.02), radius: isExpanded ? 9 : 3, y: 3)
@@ -915,14 +916,14 @@ struct VocaMenuPicker<Option: Hashable>: View {
                         .padding(.horizontal, 11)
                         .frame(height: 31)
                         .background(
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .fill(
                                     selected
                                         ? VocaSettingsTheme.subtleFillStrong
                                         : (hovered ? VocaSettingsTheme.subtleFill : Color.clear)
                                 )
                         )
-                        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .focusEffectDisabled()
@@ -994,17 +995,17 @@ struct VocaSegmentedPicker<Option: Hashable>: View {
                             .frame(height: 29)
                             .background {
                                 if selected {
-                                    Capsule(style: .continuous)
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
                                         .fill(VocaSettingsTheme.limeCream)
                                         .shadow(color: VocaSettingsTheme.limeCream.opacity(0.24), radius: isScrubbing ? 9 : 5, y: 2)
                                         .matchedGeometryEffect(id: "vocaSegmentSelection", in: selectionMotion)
                                 } else if hovered {
-                                    Capsule(style: .continuous)
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
                                         .fill(VocaSettingsTheme.subtleFill)
                                 }
                             }
                             .scaleEffect(selected && isScrubbing ? 1.025 : 1)
-                            .contentShape(Capsule(style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .focusEffectDisabled()
@@ -1017,14 +1018,14 @@ struct VocaSegmentedPicker<Option: Hashable>: View {
             }
             .padding(3)
             .background(
-                Capsule(style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(VocaSettingsTheme.controlFill)
             )
             .overlay {
-                Capsule(style: .continuous)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .stroke(VocaSettingsTheme.border, lineWidth: 1)
             }
-            .contentShape(Capsule(style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             .simultaneousGesture(
                 DragGesture(minimumDistance: allowsScrubbing ? 0 : .infinity)
                     .onChanged { value in
