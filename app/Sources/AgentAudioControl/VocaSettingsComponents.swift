@@ -747,9 +747,9 @@ private struct VocaKeycapPrimaryButton: View {
             .scaleEffect(isPressed ? 0.96 : (isHovered ? 1.015 : 1))
             .offset(y: isPressed ? 1.5 : (isHovered ? -0.5 : 0))
             .shadow(
-                color: VocaSettingsTheme.accent.opacity(isPressed ? 0.10 : (isHovered ? 0.36 : 0.24)),
-                radius: isPressed ? 3 : (isHovered ? 14 : 10),
-                y: isPressed ? 1 : (isHovered ? 6 : 4)
+                color: VocaSettingsTheme.accent.opacity(isPressed ? 0.07 : (isHovered ? 0.18 : 0.12)),
+                radius: isPressed ? 2 : (isHovered ? 9 : 7),
+                y: isPressed ? 1 : (isHovered ? 4 : 3)
             )
             .shadow(
                 color: Color.black.opacity(isPressed ? 0.05 : 0.12),
@@ -775,7 +775,7 @@ struct VocaPrimaryButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(VocaSettingsTheme.accent)
             )
-            .shadow(color: VocaSettingsTheme.accent.opacity(configuration.isPressed ? 0.08 : 0.22), radius: 8, y: 3)
+            .shadow(color: VocaSettingsTheme.accent.opacity(configuration.isPressed ? 0.06 : 0.13), radius: 6, y: 2)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }

@@ -462,6 +462,8 @@ struct DevicesView: View {
                 SettingsDivider()
                 SettingsRow(icon: "speaker.wave.2", title: "Speaker rig", subtitle: "Set the app under test output to AgentAudio 2. Record this device to capture only the app response.") { EmptyView() }
             }
+
+            ActivityCard()
         }
     }
 }
@@ -549,37 +551,140 @@ struct ControlSettingsView: View {
                         .buttonStyle(VocaSecondaryButtonStyle())
                 }
             }
+
+            ActivityCard()
         }
     }
 }
 
 struct ActivityCard: View {
     @EnvironmentObject private var model: AgentAudioModel
+    @State private var expanded = false
 
     var body: some View {
         SettingsGroup("Activity") {
-            VStack(alignment: .leading, spacing: 10) {
-                if let error = model.lastError {
-                    Label(error, systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if model.activity.isEmpty {
-                    Text("No activity yet")
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(VocaSettingsTheme.tertiaryText)
-                } else {
-                    ForEach(Array(model.activity.prefix(5).enumerated()), id: \.offset) { _, item in
-                        Text(item)
-                            .font(.system(size: 11.5))
-                            .foregroundStyle(VocaSettingsTheme.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                Button {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) { expanded.toggle() }
+                } label: {
+                    HStack(spacing: 11) {
+                        Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 9.5, weight: .bold))
+                            .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                            .frame(width: 12)
+                        Circle()
+                            .fill(model.lastError == nil ? VocaSettingsTheme.accent : Color.orange)
+                            .frame(width: 7, height: 7)
+                        Text(summary)
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(model.lastError == nil ? VocaSettingsTheme.secondaryText : VocaSettingsTheme.primaryText)
+                            .lineLimit(1)
+                        Spacer()
+                        if !model.activity.isEmpty {
+                            Text("\(model.activity.count)")
+                                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(Capsule(style: .continuous).fill(VocaSettingsTheme.controlFill))
+                        }
                     }
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 15)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                if expanded {
+                    Divider()
+                        .overlay(VocaSettingsTheme.divider)
+                        .padding(.horizontal, 18)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let error = model.lastError {
+                            ActivityRow(icon: "exclamationmark.triangle.fill", tint: .orange, text: concise(error))
+                        }
+                        if model.activity.isEmpty && model.lastError == nil {
+                            Text("No activity yet")
+                                .font(.system(size: 12.5))
+                                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 16)
+                        } else {
+                            ForEach(Array(model.activity.prefix(5).enumerated()), id: \.offset) { index, item in
+                                if index > 0 || model.lastError != nil {
+                                    Divider()
+                                        .overlay(VocaSettingsTheme.divider.opacity(0.65))
+                                        .padding(.leading, 48)
+                                }
+                                ActivityRow(
+                                    icon: icon(for: item),
+                                    tint: tint(for: item),
+                                    text: concise(item)
+                                )
+                            }
+                        }
+                    }
+                    .padding(.bottom, 5)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(22)
         }
+    }
+
+    private var summary: String {
+        if let error = model.lastError { return concise(error) }
+        if let latest = model.activity.first { return concise(latest) }
+        return "No activity yet"
+    }
+
+    private func concise(_ text: String) -> String {
+        let flattened = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        if flattened.contains("curl:") && flattened.contains("404") {
+            return "Latest release asset is not available yet (404)"
+        }
+        if flattened.contains("No audio device matches") {
+            return "No matching AgentAudio device is installed"
+        }
+        if flattened.count <= 150 { return flattened }
+        return String(flattened.prefix(147)) + "…"
+    }
+
+    private func icon(for item: String) -> String {
+        let lower = item.lowercased()
+        if lower.contains("failed") || lower.contains("error") { return "exclamationmark.triangle.fill" }
+        if lower.contains("passed") || lower.contains("found") || lower.contains("installed") { return "checkmark.circle.fill" }
+        return "waveform"
+    }
+
+    private func tint(for item: String) -> Color {
+        let lower = item.lowercased()
+        if lower.contains("failed") || lower.contains("error") { return .orange }
+        if lower.contains("passed") || lower.contains("found") || lower.contains("installed") { return VocaSettingsTheme.accent }
+        return VocaSettingsTheme.tertiaryText
+    }
+}
+
+private struct ActivityRow: View {
+    let icon: String
+    let tint: Color
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Image(systemName: icon)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 15)
+                .padding(.top, 2)
+            Text(text)
+                .font(.system(size: 12))
+                .foregroundStyle(VocaSettingsTheme.secondaryText)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            Spacer()
+        }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 12)
     }
 }
