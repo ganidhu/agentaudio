@@ -53,7 +53,9 @@ struct WindowConfigurator: NSViewRepresentable {
 
 final class WindowConfiguratorView: NSView {
     private let desiredTitlebarHeight: CGFloat = 52
+    private let trafficLightHorizontalInset: CGFloat = 20
     private var baseTitlebarHeight: CGFloat?
+    private var baseButtonXPositions: [NSWindow.ButtonType: CGFloat] = [:]
     private var accessoryController: NSTitlebarAccessoryViewController?
     private weak var observedWindow: NSWindow?
     private var windowObservers: [NSObjectProtocol] = []
@@ -131,9 +133,13 @@ final class WindowConfiguratorView: NSView {
         let barHeight = titlebarHeight(in: window)
         for type in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
             guard let button = window.standardWindowButton(type) else { continue }
+            if baseButtonXPositions[type] == nil {
+                baseButtonXPositions[type] = button.frame.origin.x
+            }
+            guard let baseX = baseButtonXPositions[type] else { continue }
             let y = max(0, (barHeight - button.frame.height) / 2)
-            let target = NSPoint(x: button.frame.origin.x, y: y)
-            if abs(button.frame.origin.y - target.y) > 0.1 {
+            let target = NSPoint(x: baseX + trafficLightHorizontalInset, y: y)
+            if abs(button.frame.origin.x - target.x) > 0.1 || abs(button.frame.origin.y - target.y) > 0.1 {
                 button.setFrameOrigin(target)
             }
         }
