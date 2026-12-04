@@ -270,7 +270,23 @@ struct InjectView: View {
     }
 
     private var devicePicker: some View {
-        VocaMenuPicker(options: model.devices.map(\.name), selection: $selectedDevice, width: 178) { $0 }
+        if model.devices.isEmpty {
+            HStack(spacing: 8) {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 10, weight: .bold))
+                Text("No devices installed")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(VocaSettingsTheme.tertiaryText)
+            .padding(.horizontal, 11)
+            .frame(width: 178, height: 31)
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(VocaSettingsTheme.controlFill))
+            .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+        } else {
+            VocaMenuPicker(options: model.devices.map(\.name), selection: $selectedDevice, width: 178) { $0 }
+        }
     }
 
     private func syncDevice() {
@@ -299,7 +315,17 @@ struct CaptureView: View {
             SettingsGroup("Record output") {
                 VStack(alignment: .leading, spacing: 17) {
                     HStack(spacing: 12) {
-                        VocaMenuPicker(options: model.devices.map(\.name), selection: $selectedDevice, width: 178) { $0 }
+                        if model.devices.isEmpty {
+                            Text("No devices installed")
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                                .padding(.horizontal, 11)
+                                .frame(width: 178, height: 31)
+                                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(VocaSettingsTheme.controlFill))
+                                .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+                        } else {
+                            VocaMenuPicker(options: model.devices.map(\.name), selection: $selectedDevice, width: 178) { $0 }
+                        }
                         Stepper("\(Int(seconds)) seconds", value: $seconds, in: 2...30, step: 1)
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(VocaSettingsTheme.secondaryText)
