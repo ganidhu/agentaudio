@@ -30,6 +30,8 @@ struct ControlCenterView: View {
     var body: some View {
         HStack(spacing: 0) {
             ControlSidebar(selection: $page)
+                .padding(.leading, 12)
+                .padding(.vertical, 12)
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(VocaSettingsTheme.canvas)
@@ -82,10 +84,19 @@ struct ControlSidebar: View {
             sidebarButton(.settings)
                 .padding(.bottom, 18)
         }
-        .padding(.horizontal, 16)
-        .frame(width: 236)
+        .padding(.horizontal, 14)
+        .frame(width: 224)
         .frame(maxHeight: .infinity, alignment: .topLeading)
-        .background(VocaSettingsTheme.sidebar)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(.regularMaterial)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(VocaSettingsTheme.sidebarBorder, lineWidth: 1)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: Color.black.opacity(0.08), radius: 16, y: 7)
     }
 
     private func sidebarGroup(_ label: String, pages: [ControlPage]) -> some View {

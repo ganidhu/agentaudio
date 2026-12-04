@@ -45,6 +45,8 @@ struct OnboardingView: View {
     var body: some View {
         HStack(spacing: 0) {
             rail
+                .padding(.leading, 12)
+                .padding(.vertical, 12)
             VStack(spacing: 0) {
                 progressRail
                 content
@@ -95,9 +97,18 @@ struct OnboardingView: View {
 
             Spacer()
         }
-        .padding(.horizontal, 18)
-        .frame(width: 242)
-        .background(VocaSettingsTheme.sidebar)
+        .padding(.horizontal, 16)
+        .frame(width: 228)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(.regularMaterial)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(VocaSettingsTheme.sidebarBorder, lineWidth: 1)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: Color.black.opacity(0.08), radius: 16, y: 7)
     }
 
     private var progressRail: some View {
