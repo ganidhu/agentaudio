@@ -282,8 +282,6 @@ struct OnboardingView: View {
                 Button("Back") { previous() }
                     .buttonStyle(VocaSecondaryButtonStyle())
                     .focusable(false)
-                    .keyboardShortcut(.escape, modifiers: [])
-                    .help("Skip setup (Esc)")
                     .keyboardShortcut("[", modifiers: [.command])
                     .help("Back (⌘[)")
             }
@@ -292,6 +290,8 @@ struct OnboardingView: View {
                 Button("Skip setup") { complete = true }
                     .buttonStyle(VocaSecondaryButtonStyle())
                     .focusable(false)
+                    .keyboardShortcut(.escape, modifiers: [])
+                    .help("Skip setup (Esc)")
             }
             if step != .done {
                 Button(step == .firstTest ? "Finish" : "Continue") { next() }
