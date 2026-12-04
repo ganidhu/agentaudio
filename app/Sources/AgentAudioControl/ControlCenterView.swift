@@ -572,7 +572,7 @@ struct ActivityCard: View {
     @State private var expanded = false
     @State private var detailVisible = false
 
-    private let detailMaxHeight: CGFloat = 320
+    private let detailMaxHeight: CGFloat = 420
 
     var body: some View {
         SettingsGroup("Activity") {
