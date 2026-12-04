@@ -141,7 +141,7 @@ do {
         guard args.count > 1 else { usage() }
         try recordFile(args[1], deviceName: option("--device", default: "AgentAudio"), seconds: Double(option("--seconds", default: "5")) ?? 5)
     case "tone":
-        let frequency = Double(args.dropFirst().first(where: { !$0.hasPrefix("--") }) ?? "440") ?? 440
+        let frequency = args.count > 1 && !args[1].hasPrefix("--") ? (Double(args[1]) ?? 440) : 440
         let seconds = Double(option("--seconds", default: "2")) ?? 2
         let temp = NSTemporaryDirectory() + "agentaudio-tone.wav"
         try writeTone(path: temp, frequency: frequency, seconds: seconds)
