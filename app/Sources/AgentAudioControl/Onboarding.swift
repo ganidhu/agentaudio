@@ -109,7 +109,10 @@ struct OnboardingView: View {
             title: "A virtual audio lab for agents\nthat need actual audio tests.",
             subtitle: "AgentAudio creates isolated virtual microphones and speakers, so agents can speak, play fixtures, capture responses, and verify real audio behavior end to end."
         ) {
-            HeroWaveform()
+            VStack(alignment: .leading, spacing: 20) {
+                HeroWaveform()
+                AgentPromptCard()
+            }
         }
     }
 
@@ -292,6 +295,47 @@ struct OnboardingCard<Content: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         .padding(.horizontal, 52)
     }
+}
+
+
+struct AgentPromptCard: View {
+    @State private var copied = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack {
+                Text("AGENT SETUP PROMPT")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .tracking(1.1)
+                    .foregroundStyle(VocaSettingsTheme.tertiaryText)
+                Spacer()
+                Button(copied ? "Copied" : "Copy prompt") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(AgentPromptCard.prompt, forType: .string)
+                    copied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { copied = false }
+                }
+                .buttonStyle(VocaSecondaryButtonStyle())
+                Button("GitHub docs") {
+                    if let url = URL(string: "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+                .buttonStyle(VocaSecondaryButtonStyle())
+            }
+            Text("Paste this into a macOS-capable agent to install AgentAudio, verify the virtual devices, inject speech into AgentAudio 1, capture responses from AgentAudio 2, and report loopback peak/RMS before claiming success.")
+                .font(.system(size: 12))
+                .foregroundStyle(VocaSettingsTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VocaSettingsTheme.controlFill))
+        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VocaSettingsTheme.border, lineWidth: 1) }
+    }
+
+    static let prompt = """
+    Set up AgentAudio on this Mac for virtual audio testing. Download and unzip the latest release from https://github.com/ganidhu/agentaudio/releases/latest/download/agentaudio-macos-universal.zip, run ./scripts/install-prebuilt.sh with administrator approval, then verify with agentaudio doctor and agentaudio list. Use AgentAudio 1 as the app microphone/input rig and AgentAudio 2 as the app speaker/output rig. Inject prompts with agentaudio speak or agentaudio play into AgentAudio 1. Capture responses with agentaudio record from AgentAudio 2 and inspect them with agentaudio analyze. Run ./scripts/loopback-test.sh "AgentAudio 1" and report the measured peak/RMS before claiming setup works. Do not use the real microphone or speaker unless explicitly asked.
+    """
 }
 
 struct HeroWaveform: View {
