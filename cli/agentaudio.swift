@@ -26,8 +26,9 @@ func devices() throws -> [Device] {
     let size = try propertySize(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDevices)
     let count = Int(size) / MemoryLayout<AudioDeviceID>.size
     var ids = [AudioDeviceID](repeating: 0, count: count)
+    var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
     let status = ids.withUnsafeMutableBytes { ptr in
-        AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain), 0, nil, size, ptr.baseAddress!)
+        AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, size, ptr.baseAddress!)
     }
     guard status == noErr else { throw CLIError.message("CoreAudio device query failed: \(status)") }
     return ids.map { Device(id: $0, name: deviceName($0)) }
