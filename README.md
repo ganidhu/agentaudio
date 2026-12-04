@@ -16,13 +16,13 @@ Current capabilities:
 - prerecorded audio playback through a selected virtual device;
 - generated sine-wave tones and generated macOS speech;
 - WAV recording and simple peak/RMS analysis;
+- a native control-center app using the Voca settings visual language;
 - clean install/uninstall through `make`.
 
 Planned next:
 
 - a persistent configuration file instead of rebuild-time fleet settings;
 - optional directional-only device exposure;
-- a small menu-bar/control app for non-terminal users;
 - signed and notarized installer packages.
 
 ## Prebuilt release
@@ -45,6 +45,20 @@ sudo make install     # restarts coreaudiod; use the same DEVICES value if custo
 ```
 
 Then run `agentaudio doctor` and `agentaudio onboard`. The onboarding output shows the exact two-device mic-injection/output-capture workflow for agents.
+
+
+## Control center app
+
+`make` also builds `dist/AgentAudioControl.app`, a native SwiftUI/AppKit control center. It provides:
+
+- guided first-run installation, routing explanation, and loopback verification;
+- a dashboard for the registered virtual fleet;
+- text-to-speech injection using native macOS voices;
+- prerecorded fixture playback and generated tones;
+- output capture with peak/RMS analysis;
+- Voca-style Settings for appearance, translucency, and replaying onboarding.
+
+The app bundles the CLI, driver fleet, and loopback test script as resources. The CLI remains the primary stable interface for agents; the GUI drives those same workflows for interactive setup and debugging.
 
 ## CLI
 
