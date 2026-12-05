@@ -118,7 +118,7 @@ struct ControlSidebar: View {
             HStack(spacing: 8) {
                 Image(systemName: item.icon)
                     .font(.system(size: 13))
-                    .foregroundStyle(selected ? VocaSettingsTheme.selectedSidebarText : VocaSettingsTheme.secondaryText)
+                    .foregroundStyle(selected ? VocaSettingsTheme.accentText : VocaSettingsTheme.secondaryText)
                     .frame(width: 16, height: 16)
                 Text(item.title)
                     .font(.system(size: 13, weight: selected ? .medium : .regular))
@@ -127,7 +127,7 @@ struct ControlSidebar: View {
                 if selected {
                     Capsule(style: .continuous)
                         .fill(VocaSettingsTheme.sidebarSelectionRail)
-                        .frame(width: 2.5, height: 12)
+                        .frame(width: 4, height: 15)
                         .matchedGeometryEffect(id: "controlSelectionRail", in: selectionAnimation)
                 }
             }
@@ -460,8 +460,12 @@ struct DevicesView: View {
                     ForEach(Array(model.devices.enumerated()), id: \.element.id) { index, device in
                         if index > 0 { SettingsDivider() }
                         SettingsRow(icon: "hifispeaker", title: device.name, subtitle: "CoreAudio id \(device.id) · \(device.inputs) input stream · \(device.outputs) output stream") {
-                            Image(systemName: "checkmark.circle.fill")
+                            Text("Ready")
+                                .font(.system(size: 10.5, weight: .bold))
                                 .foregroundStyle(VocaSettingsTheme.accentText)
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 5)
+                                .background(VocaSettingsTheme.accent.opacity(0.14), in: Capsule())
                         }
                     }
                 }
@@ -588,7 +592,7 @@ struct ActivityCard: View {
                         Circle()
                             .fill(model.lastError == nil ? VocaSettingsTheme.accent : Color.orange)
                             .frame(width: 7, height: 7)
-                        Text(expanded ? "Recent activity" : summary)
+                        Text("Recent activity")
                             .font(.system(size: 12.5, weight: .medium))
                             .foregroundStyle(model.lastError == nil ? VocaSettingsTheme.secondaryText : VocaSettingsTheme.primaryText)
                             .lineLimit(1)
@@ -656,12 +660,6 @@ struct ActivityCard: View {
             withAnimation(.spring(response: 0.30, dampingFraction: 0.88)) { expanded = true }
             withAnimation(.easeOut(duration: 0.15).delay(0.11)) { detailVisible = true }
         }
-    }
-
-    private var summary: String {
-        if let error = model.lastError { return concise(error) }
-        if let latest = model.activity.first { return concise(latest) }
-        return "No activity yet"
     }
 
     private func concise(_ text: String) -> String {
