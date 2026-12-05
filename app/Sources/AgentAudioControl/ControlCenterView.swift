@@ -460,12 +460,18 @@ struct DevicesView: View {
                     ForEach(Array(model.devices.enumerated()), id: \.element.id) { index, device in
                         if index > 0 { SettingsDivider() }
                         SettingsRow(icon: "hifispeaker", title: device.name, subtitle: "CoreAudio id \(device.id) · \(device.inputs) input stream · \(device.outputs) output stream") {
-                            Text("Ready")
-                                .font(.system(size: 10.5, weight: .bold))
-                                .foregroundStyle(VocaSettingsTheme.accentText)
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 5)
-                                .background(VocaSettingsTheme.accent.opacity(0.14), in: Capsule())
+                            HStack(spacing: 6) {
+                                Circle()
+                                    .fill(VocaSettingsTheme.accent)
+                                    .frame(width: 5, height: 5)
+                                Text("Ready")
+                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .foregroundStyle(VocaSettingsTheme.secondaryText)
+                            }
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(VocaSettingsTheme.controlFill, in: Capsule())
+                            .overlay { Capsule().stroke(VocaSettingsTheme.border, lineWidth: 1) }
                         }
                     }
                 }
@@ -533,14 +539,14 @@ struct ControlSettingsView: View {
     var body: some View {
         SettingsPage(title: "Settings", subtitle: "Tune the control center without changing how agents use the CLI.") {
             SettingsGroup("Appearance") {
-                SettingsRow(icon: "circle.lefthalf.filled", title: "Appearance", subtitle: "Use Voca's adaptive settings visual language in light or dark mode.") {
+                SettingsRow(icon: "circle.lefthalf.filled", title: "Appearance", subtitle: "Use AgentAudio's adaptive settings visual language in light or dark mode.") {
                     VocaMenuPicker(options: AppAppearance.allCases, selection: Binding(
                         get: { AppAppearance(rawValue: appearance) ?? .system },
                         set: { appearance = $0.rawValue }
                     ), width: 132) { $0.title }
                 }
                 SettingsDivider()
-                SettingsRow(icon: "sparkles", title: "Translucent surfaces", subtitle: "Allow the Voca-style glass materials to show through supported panels.") {
+                SettingsRow(icon: "sparkles", title: "Translucent surfaces", subtitle: "Allow AgentAudio's glass materials to show through supported panels.") {
                     Toggle("", isOn: $transparency)
                         .toggleStyle(VocaToggleStyle())
                         .labelsHidden()
@@ -596,7 +602,6 @@ struct ActivityCard: View {
                             .font(.system(size: 12.5, weight: .medium))
                             .foregroundStyle(model.lastError == nil ? VocaSettingsTheme.secondaryText : VocaSettingsTheme.primaryText)
                             .lineLimit(1)
-                        Spacer()
                         if !model.activity.isEmpty {
                             Text("\(model.activity.count)")
                                 .font(.system(size: 10.5, weight: .bold, design: .rounded))
@@ -605,6 +610,7 @@ struct ActivityCard: View {
                                 .padding(.vertical, 3)
                                 .background(Capsule(style: .continuous).fill(VocaSettingsTheme.controlFill))
                         }
+                        Spacer()
                     }
                     .padding(.horizontal, 22)
                     .padding(.vertical, 15)

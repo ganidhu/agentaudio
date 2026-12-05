@@ -134,13 +134,13 @@ enum VocaSettingsTheme {
 
     static var card: Color { adaptive(
         light: NSColor.white,
-        dark: NSColor(red: 22.0 / 255.0, green: 24.0 / 255.0, blue: 24.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 28.0 / 255.0, green: 30.0 / 255.0, blue: 30.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassCardOpacity", default: 0.44)
     ) }
 
     static var cardHover: Color { adaptive(
         light: NSColor.white,
-        dark: NSColor(red: 26.0 / 255.0, green: 28.0 / 255.0, blue: 28.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 33.0 / 255.0, green: 35.0 / 255.0, blue: 35.0 / 255.0, alpha: 1),
         transparencyAlpha: min(tuningValue("settingsGlassCardOpacity", default: 0.44) + 0.06, 1)
     ) }
 
