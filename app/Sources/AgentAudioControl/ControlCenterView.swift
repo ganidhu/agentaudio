@@ -118,7 +118,7 @@ struct ControlSidebar: View {
             HStack(spacing: 8) {
                 Image(systemName: item.icon)
                     .font(.system(size: 13))
-                    .foregroundStyle(selected ? VocaSettingsTheme.selectedSidebarText : VocaSettingsTheme.secondaryText)
+                    .foregroundStyle(selected ? VocaSettingsTheme.accentText : VocaSettingsTheme.secondaryText)
                     .frame(width: 16, height: 16)
                 Text(item.title)
                     .font(.system(size: 13, weight: selected ? .medium : .regular))
@@ -127,7 +127,7 @@ struct ControlSidebar: View {
                 if selected {
                     Capsule(style: .continuous)
                         .fill(VocaSettingsTheme.sidebarSelectionRail)
-                        .frame(width: 2.5, height: 12)
+                        .frame(width: 4, height: 15)
                         .matchedGeometryEffect(id: "controlSelectionRail", in: selectionAnimation)
                 }
             }
@@ -287,21 +287,24 @@ struct InjectView: View {
             }
 
             SettingsGroup("Fixture and tone injection") {
-                SettingsRow(icon: "doc.waveform", title: "Play prerecorded audio", subtitle: "Use WAV, AIFF, or another AVAudioFile-compatible fixture as microphone input.") {
+                SettingsRow(icon: "waveform", title: "Play prerecorded audio", subtitle: "Use WAV, AIFF, or another AVAudioFile-compatible fixture as microphone input.") {
                     Button("Choose file…") { chooseFile() }
                         .buttonStyle(VocaSecondaryButtonStyle())
                         .disabled(selectedDevice.isEmpty)
                 }
                 SettingsDivider()
-                SettingsRow(icon: "sine.wave", title: "Generate a tone", subtitle: "Useful for fast loopback and level verification.") {
-                    HStack(spacing: 10) {
-                        Stepper("\(frequency) Hz", value: $frequency, in: 110...1200, step: 110)
-                            .frame(width: 150)
-                        Button("Tone") { Task { await model.tone(frequency, seconds: toneSeconds, device: selectedDevice) } }
-                            .buttonStyle(VocaSecondaryButtonStyle())
-                            .disabled(selectedDevice.isEmpty)
-                    }
+                SettingsRow(icon: "waveform.path", title: "Generate a tone", subtitle: "Useful for fast loopback and level verification.") {
+                    Stepper("\(frequency) Hz", value: $frequency, in: 110...1200, step: 110)
+                        .frame(width: 150)
                 }
+                HStack {
+                    Spacer()
+                    Button("Tone") { Task { await model.tone(frequency, seconds: toneSeconds, device: selectedDevice) } }
+                        .buttonStyle(VocaKeycapPrimaryButtonStyle())
+                        .disabled(selectedDevice.isEmpty)
+                }
+                .padding(.horizontal, 22)
+                .padding(.bottom, 18)
             }
 
             ActivityCard()
@@ -460,15 +463,25 @@ struct DevicesView: View {
                     ForEach(Array(model.devices.enumerated()), id: \.element.id) { index, device in
                         if index > 0 { SettingsDivider() }
                         SettingsRow(icon: "hifispeaker", title: device.name, subtitle: "CoreAudio id \(device.id) · \(device.inputs) input stream · \(device.outputs) output stream") {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(VocaSettingsTheme.accentText)
+                            HStack(spacing: 6) {
+                                Circle()
+                                    .fill(VocaSettingsTheme.accent)
+                                    .frame(width: 5, height: 5)
+                                Text("Ready")
+                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .foregroundStyle(VocaSettingsTheme.secondaryText)
+                            }
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(VocaSettingsTheme.controlFill, in: Capsule())
+                            .overlay { Capsule().stroke(VocaSettingsTheme.border, lineWidth: 1) }
                         }
                     }
                 }
             }
 
             SettingsGroup("Recommended full-duplex routing") {
-                SettingsRow(icon: "mic", title: "Microphone rig", subtitle: "Set the app under test input to AgentAudio 1. Inject TTS, tones, or fixture files here.", accentedIcon: true) { EmptyView() }
+                SettingsRow(icon: "mic", title: "Microphone rig", subtitle: "Set the app under test input to AgentAudio 1. Inject TTS, tones, or fixture files here.") { EmptyView() }
                 SettingsDivider()
                 SettingsRow(icon: "speaker.wave.2", title: "Speaker rig", subtitle: "Set the app under test output to AgentAudio 2. Record this device to capture only the app response.") { EmptyView() }
             }
@@ -529,14 +542,14 @@ struct ControlSettingsView: View {
     var body: some View {
         SettingsPage(title: "Settings", subtitle: "Tune the control center without changing how agents use the CLI.") {
             SettingsGroup("Appearance") {
-                SettingsRow(icon: "circle.lefthalf.filled", title: "Appearance", subtitle: "Use Voca's adaptive settings visual language in light or dark mode.") {
+                SettingsRow(icon: "circle.lefthalf.filled", title: "Appearance", subtitle: "Use AgentAudio's adaptive settings visual language in light or dark mode.") {
                     VocaMenuPicker(options: AppAppearance.allCases, selection: Binding(
                         get: { AppAppearance(rawValue: appearance) ?? .system },
                         set: { appearance = $0.rawValue }
                     ), width: 132) { $0.title }
                 }
                 SettingsDivider()
-                SettingsRow(icon: "sparkles", title: "Translucent surfaces", subtitle: "Allow the Voca-style glass materials to show through supported panels.") {
+                SettingsRow(icon: "sparkles", title: "Translucent surfaces", subtitle: "Allow AgentAudio's glass materials to show through supported panels.") {
                     Toggle("", isOn: $transparency)
                         .toggleStyle(VocaToggleStyle())
                         .labelsHidden()
@@ -588,11 +601,10 @@ struct ActivityCard: View {
                         Circle()
                             .fill(model.lastError == nil ? VocaSettingsTheme.accent : Color.orange)
                             .frame(width: 7, height: 7)
-                        Text(summary)
+                        Text("Recent activity")
                             .font(.system(size: 12.5, weight: .medium))
                             .foregroundStyle(model.lastError == nil ? VocaSettingsTheme.secondaryText : VocaSettingsTheme.primaryText)
                             .lineLimit(1)
-                        Spacer()
                         if !model.activity.isEmpty {
                             Text("\(model.activity.count)")
                                 .font(.system(size: 10.5, weight: .bold, design: .rounded))
@@ -601,6 +613,7 @@ struct ActivityCard: View {
                                 .padding(.vertical, 3)
                                 .background(Capsule(style: .continuous).fill(VocaSettingsTheme.controlFill))
                         }
+                        Spacer()
                     }
                     .padding(.horizontal, 22)
                     .padding(.vertical, 15)
@@ -656,12 +669,6 @@ struct ActivityCard: View {
             withAnimation(.spring(response: 0.30, dampingFraction: 0.88)) { expanded = true }
             withAnimation(.easeOut(duration: 0.15).delay(0.11)) { detailVisible = true }
         }
-    }
-
-    private var summary: String {
-        if let error = model.lastError { return concise(error) }
-        if let latest = model.activity.first { return concise(latest) }
-        return "No activity yet"
     }
 
     private func concise(_ text: String) -> String {

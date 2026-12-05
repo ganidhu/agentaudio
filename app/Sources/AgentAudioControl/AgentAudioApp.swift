@@ -8,6 +8,13 @@ struct AgentAudioControlApp: App {
 
     init() {
         NSApplication.shared.setActivationPolicy(.regular)
+        removeLegacyBundleIfNeeded()
+    }
+
+    private func removeLegacyBundleIfNeeded() {
+        let legacyPath = "/Applications/AgentAudioControl.app"
+        guard Bundle.main.bundleURL.path == "/Applications/AgentAudio.app" else { return }
+        try? FileManager.default.removeItem(atPath: legacyPath)
     }
 
     var body: some Scene {
@@ -79,6 +86,7 @@ final class WindowConfiguratorView: NSView {
     func configureWindow() {
         guard let window else { return }
         window.styleMask.insert(.fullSizeContentView)
+        window.title = "AgentAudio"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true

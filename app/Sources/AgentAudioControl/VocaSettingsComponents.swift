@@ -134,13 +134,13 @@ enum VocaSettingsTheme {
 
     static var card: Color { adaptive(
         light: NSColor.white,
-        dark: NSColor(red: 22.0 / 255.0, green: 24.0 / 255.0, blue: 24.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 28.0 / 255.0, green: 30.0 / 255.0, blue: 30.0 / 255.0, alpha: 1),
         transparencyAlpha: tuningValue("settingsGlassCardOpacity", default: 0.44)
     ) }
 
     static var cardHover: Color { adaptive(
         light: NSColor.white,
-        dark: NSColor(red: 26.0 / 255.0, green: 28.0 / 255.0, blue: 28.0 / 255.0, alpha: 1),
+        dark: NSColor(red: 33.0 / 255.0, green: 35.0 / 255.0, blue: 35.0 / 255.0, alpha: 1),
         transparencyAlpha: min(tuningValue("settingsGlassCardOpacity", default: 0.44) + 0.06, 1)
     ) }
 
@@ -236,12 +236,12 @@ enum VocaSettingsTheme {
 
     static let rowIconFill = adaptive(
         light: NSColor.black.withAlphaComponent(0.04),
-        dark: NSColor.white.withAlphaComponent(0.05)
+        dark: NSColor.white.withAlphaComponent(0.085)
     )
 
     static let rowIconText = adaptive(
         light: NSColor(red: 67.0 / 255.0, green: 80.0 / 255.0, blue: 88.0 / 255.0, alpha: 0.84),
-        dark: NSColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 0.68)
+        dark: NSColor(red: 241.0 / 255.0, green: 242.0 / 255.0, blue: 238.0 / 255.0, alpha: 0.82)
     )
 
     static let accentedRowIconFill = adaptive(

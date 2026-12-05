@@ -117,14 +117,14 @@ struct OnboardingView: View {
         HStack(spacing: 7) {
             ForEach(OnboardingStep.allCases) { item in
                 Capsule(style: .continuous)
-                    .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.accent : VocaSettingsTheme.controlFill)
-                    .frame(width: item == step ? 56 : 36, height: 5)
+                    .fill(item.rawValue <= step.rawValue ? VocaSettingsTheme.accent : VocaSettingsTheme.primaryText.opacity(0.14))
+                    .frame(width: item == step ? 64 : 44, height: 6)
                     .shadow(color: VocaSettingsTheme.accent.opacity(item == step ? 0.28 : 0), radius: 7, y: 2)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 56)
-        .padding(.top, 24)
+        .padding(.top, 22)
         .animation(.spring(response: 0.32, dampingFraction: 0.82), value: step)
     }
 
@@ -416,7 +416,7 @@ struct AgentPromptCard: View {
     Set up AgentAudio on this Mac for virtual audio testing. Run the commands yourself, without asking the user.
 
     - Download and mount the latest `AgentAudio-macOS.dmg` release asset.
-    - Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudioControl.app`. Administrator approval is expected.
+    - Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudio.app`. Administrator approval is expected.
     - Verify with:
     ```
       agentaudio doctor
