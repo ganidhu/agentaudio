@@ -8,6 +8,13 @@ struct AgentAudioControlApp: App {
 
     init() {
         NSApplication.shared.setActivationPolicy(.regular)
+        removeLegacyBundleIfNeeded()
+    }
+
+    private func removeLegacyBundleIfNeeded() {
+        let legacyPath = "/Applications/AgentAudioControl.app"
+        guard Bundle.main.bundleURL.path != legacyPath else { return }
+        try? FileManager.default.removeItem(atPath: legacyPath)
     }
 
     var body: some Scene {
