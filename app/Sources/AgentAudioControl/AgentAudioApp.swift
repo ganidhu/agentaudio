@@ -79,6 +79,7 @@ final class WindowConfiguratorView: NSView {
     func configureWindow() {
         guard let window else { return }
         window.styleMask.insert(.fullSizeContentView)
+        window.title = "AgentAudio"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true

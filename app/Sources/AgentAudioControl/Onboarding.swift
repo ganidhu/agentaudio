@@ -416,7 +416,7 @@ struct AgentPromptCard: View {
     Set up AgentAudio on this Mac for virtual audio testing. Run the commands yourself, without asking the user.
 
     - Download and mount the latest `AgentAudio-macOS.dmg` release asset.
-    - Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudioControl.app`. Administrator approval is expected.
+    - Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudio.app`. Administrator approval is expected.
     - Verify with:
     ```
       agentaudio doctor
