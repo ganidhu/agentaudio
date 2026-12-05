@@ -13,7 +13,7 @@ struct AgentAudioControlApp: App {
 
     private func removeLegacyBundleIfNeeded() {
         let legacyPath = "/Applications/AgentAudioControl.app"
-        guard Bundle.main.bundleURL.path != legacyPath else { return }
+        guard Bundle.main.bundleURL.path == "/Applications/AgentAudio.app" else { return }
         try? FileManager.default.removeItem(atPath: legacyPath)
     }
 
