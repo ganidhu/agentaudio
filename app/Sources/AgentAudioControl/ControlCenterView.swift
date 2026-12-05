@@ -294,14 +294,17 @@ struct InjectView: View {
                 }
                 SettingsDivider()
                 SettingsRow(icon: "waveform.path", title: "Generate a tone", subtitle: "Useful for fast loopback and level verification.") {
-                    HStack(spacing: 10) {
-                        Stepper("\(frequency) Hz", value: $frequency, in: 110...1200, step: 110)
-                            .frame(width: 150)
-                        Button("Tone") { Task { await model.tone(frequency, seconds: toneSeconds, device: selectedDevice) } }
-                            .buttonStyle(VocaSecondaryButtonStyle())
-                            .disabled(selectedDevice.isEmpty)
-                    }
+                    Stepper("\(frequency) Hz", value: $frequency, in: 110...1200, step: 110)
+                        .frame(width: 150)
                 }
+                HStack {
+                    Spacer()
+                    Button("Tone") { Task { await model.tone(frequency, seconds: toneSeconds, device: selectedDevice) } }
+                        .buttonStyle(VocaKeycapPrimaryButtonStyle())
+                        .disabled(selectedDevice.isEmpty)
+                }
+                .padding(.horizontal, 22)
+                .padding(.bottom, 18)
             }
 
             ActivityCard()
