@@ -12,6 +12,9 @@ DIST="$ROOT/dist"
 BUILD="$ROOT/build-driver"
 
 hdiutil detach "$DIST/dmg-mount" -force -quiet >/dev/null 2>&1 || true
+for stale_mount in /Volumes/AgentAudioBuild*; do
+    [ -e "$stale_mount" ] && hdiutil detach "$stale_mount" -force -quiet >/dev/null 2>&1 || true
+done
 rm -rf "$DIST" "$BUILD"
 mkdir -p "$DIST" "$BUILD"
 

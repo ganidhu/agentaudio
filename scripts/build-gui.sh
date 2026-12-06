@@ -91,23 +91,31 @@ echo "AgentAudio uninstalled."
 TOOL
 chmod 755 "$TOOLS"/*.command "$TOOLS/CLI/agentaudio"
 RW_DMG="dist/AgentAudio-macOS-rw.dmg"
-MOUNT_DIR="$ROOT/dist/dmg-mount"
 BUILD_VOLNAME="AgentAudioBuild$$"
+MOUNT_DIR="/Volumes/$BUILD_VOLNAME"
+ATTACH_DEVICE=""
 DMG_MOUNTED=0
 
 cleanup_dmg_mount() {
   if [ "$DMG_MOUNTED" = "1" ]; then
-    hdiutil detach "$MOUNT_DIR" -quiet >/dev/null 2>&1 || hdiutil detach "$MOUNT_DIR" -force -quiet >/dev/null 2>&1 || true
-    DMG_MOUNTED=0
+    detach_target="$MOUNT_DIR"
+    [ -n "$ATTACH_DEVICE" ] && detach_target="$ATTACH_DEVICE"
+    if hdiutil detach "$detach_target" -quiet >/dev/null 2>&1 || hdiutil detach "$detach_target" -force -quiet >/dev/null 2>&1; then
+      DMG_MOUNTED=0
+    fi
   fi
 }
 trap cleanup_dmg_mount EXIT
 
 hdiutil detach "$MOUNT_DIR" -force -quiet >/dev/null 2>&1 || true
-rm -rf "$RW_DMG" "$MOUNT_DIR"
-mkdir -p "$MOUNT_DIR"
+rm -f "$RW_DMG"
 hdiutil create -volname "$BUILD_VOLNAME" -srcfolder "$STAGE" -ov -format UDRW "$RW_DMG" >/dev/null
-hdiutil attach "$RW_DMG" -mountpoint "$MOUNT_DIR" -quiet
+ATTACH_OUTPUT="$(hdiutil attach "$RW_DMG")"
+ATTACH_DEVICE="$(printf '%s\n' "$ATTACH_OUTPUT" | awk 'END {print $1}')"
+if [ -z "$ATTACH_DEVICE" ]; then
+  echo "error: unable to determine mounted DMG device" >&2
+  exit 1
+fi
 DMG_MOUNTED=1
 mkdir -p "$MOUNT_DIR/.background"
 cp assets/dmg-background.png "$MOUNT_DIR/.background/background.png"
@@ -143,8 +151,8 @@ tell application "Finder"
 end tell
 APPLESCRIPT
 then
-  diskutil rename "$MOUNT_DIR" AgentAudio >/dev/null
-  hdiutil detach "$MOUNT_DIR" -quiet
+  diskutil rename "$ATTACH_DEVICE" AgentAudio >/dev/null
+  hdiutil detach "$ATTACH_DEVICE" -quiet
   DMG_MOUNTED=0
   hdiutil convert "$RW_DMG" -format UDZO -o "$DMG" -ov >/dev/null
 else
@@ -153,6 +161,6 @@ else
   rm -f "$RW_DMG"
   hdiutil create -volname AgentAudio -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
 fi
-rm -rf "$STAGE" "$RW_DMG" "$MOUNT_DIR"
+rm -rf "$STAGE" "$RW_DMG"
 trap - EXIT
 echo "Built $APP and $DMG"
