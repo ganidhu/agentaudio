@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512px" height="512px" viewBox="0 0 512 512" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>hamster-audio-icon-variation-3</title>
+    <defs>
+        <radialGradient cx="52.0519836%" cy="11.1564626%" fx="52.0519836%" fy="11.1564626%" r="91.24487%" gradientTransform="translate(0.5205, 0.1116), scale(1, 0.9946), rotate(103.5), translate(-0.5205, -0.1116)" id="radialGradient-1">
+            <stop stop-color="#FDC359" offset="0%"></stop>
+            <stop stop-color="#FA9638" offset="44.27%"></stop>
+            <stop stop-color="#D76A28" offset="78.12%"></stop>
+            <stop stop-color="#943A19" offset="100%"></stop>
+        </radialGradient>
+        <radialGradient cx="57.1330117%" cy="11.1564626%" fx="57.1330117%" fy="11.1564626%" r="91.9365955%" gradientTransform="translate(0.5713, 0.1116), scale(1, 0.9871), rotate(76.48), translate(-0.5713, -0.1116)" id="radialGradient-2">
+            <stop stop-color="#FDC359" offset="0%"></stop>
+            <stop stop-color="#FA9638" offset="44.27%"></stop>
+            <stop stop-color="#D76A28" offset="78.12%"></stop>
+            <stop stop-color="#943A19" offset="100%"></stop>
+        </radialGradient>
+        <radialGradient cx="71.4966303%" cy="19.6723216%" fx="71.4966303%" fy="19.6723216%" r="35.1498954%" id="radialGradient-3">
+            <stop stop-color="#FFFFFF" stop-opacity="0.35" offset="0%"></stop>
+            <stop stop-color="#FFFFFF" stop-opacity="0" offset="100%"></stop>
+        </radialGradient>
+        <radialGradient cx="68.5669456%" cy="13.5198745%" fx="68.5669456%" fy="13.5198745%" r="37.0685146%" id="radialGradient-4">
+            <stop stop-color="#FFFFFF" stop-opacity="0.35" offset="0%"></stop>
+            <stop stop-color="#FFFFFF" stop-opacity="0" offset="100%"></stop>
+        </radialGradient>
+        <linearGradient x1="49.7369822%" y1="3.93235111%" x2="86.3841319%" y2="34.5403611%" id="linearGradient-5">
+            <stop stop-color="#F9A29E" offset="0%"></stop>
+            <stop stop-color="#FB8A92" offset="51.04%"></stop>
+            <stop stop-color="#F06880" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="50.1740534%" y1="3.93235111%" x2="13.7968974%" y2="34.5403611%" id="linearGradient-6">
+            <stop stop-color="#F9A29E" offset="0%"></stop>
+            <stop stop-color="#FB8A92" offset="51.04%"></stop>
+            <stop stop-color="#F06880" offset="100%"></stop>
+        </linearGradient>
+        <radialGradient cx="51.978022%" cy="3.41438179%" fx="51.978022%" fy="3.41438179%" r="96.4045525%" gradientTransform="translate(0.5198, 0.0341), scale(0.8497, 1), rotate(90), translate(-0.5198, -0.0341)" id="radialGradient-7">
+            <stop stop-color="#FAB455" offset="0%"></stop>
+            <stop stop-color="#FA9B37" offset="34.9%"></stop>
+            <stop stop-color="#FA9436" offset="61.46%"></stop>
+            <stop stop-color="#E2712D" offset="100%"></stop>
+        </radialGradient>
+        <radialGradient cx="67.6030692%" cy="9.45674044%" fx="67.6030692%" fy="9.45674044%" r="25.1710262%" gradientTransform="translate(0.676, 0.0946), scale(0.5495, 1), rotate(143.3), translate(-0.676, -0.0946)" id="radialGradient-8">
+            <stop stop-color="#FFFFFF" stop-opacity="0.45" offset="0%"></stop>
+            <stop stop-color="#FFFFFF" stop-opacity="0" offset="100%"></stop>
+        </radialGradient>
+        <radialGradient cx="34.5878738%" cy="13.800905%" fx="34.5878738%" fy="13.800905%" r="111.103396%" gradientTransform="translate(0.3459, 0.138), scale(1, 0.6966), rotate(136.3), translate(-0.3459, -0.138)" id="radialGradient-9">
+            <stop stop-color="#FFFFFF" stop-opacity="0.25" offset="0%"></stop>
+            <stop stop-color="#FFFFFF" stop-opacity="0" offset="100%"></stop>
+        </radialGradient>
+        <radialGradient cx="50.7716049%" cy="1.77427304%" fx="50.7716049%" fy="1.77427304%" r="98.6200099%" gradientTransform="translate(0.5077, 0.0177), scale(0.4473, 1), rotate(90), translate(-0.5077, -0.0177)" id="radialGradient-10">
+            <stop stop-color="#FEF9F3" offset="0%"></stop>
+            <stop stop-color="#FAF0E4" offset="58.85%"></stop>
+            <stop stop-color="#E8D2C3" offset="80.73%"></stop>
+            <stop stop-color="#C8A28E" offset="100%"></stop>
+        </radialGradient>
+        <radialGradient cx="55.9862317%" cy="11.2468408%" fx="55.9862317%" fy="11.2468408%" r="94.6572882%" gradientTransform="translate(0.5599, 0.1125), scale(1, 0.9382), rotate(90), translate(-0.5599, -0.1125)" id="radialGradient-11">
+            <stop stop-color="#514FA3" offset="0%"></stop>
+            <stop stop-color="#34327A" offset="52.6%"></stop>
+            <stop stop-color="#171649" offset="100%"></stop>
+        </radialGradient>
+        <linearGradient x1="50%" y1="-0.0427715997%" x2="50%" y2="100.042772%" id="linearGradient-12">
+            <stop stop-color="#FFFFFF" offset="0%"></stop>
+            <stop stop-color="#F5F3F6" offset="100%"></stop>
+        </linearGradient>
+        <radialGradient cx="58.0094927%" cy="11.2468408%" fx="58.0094927%" fy="11.2468408%" r="93.8148917%" gradientTransform="translate(0.5801, 0.1125), scale(1, 0.9466), rotate(90), translate(-0.5801, -0.1125)" id="radialGradient-13">
+            <stop stop-color="#514FA3" offset="0%"></stop>
+            <stop stop-color="#34327A" offset="52.6%"></stop>
+            <stop stop-color="#171649" offset="100%"></stop>
+        </radialGradient>
+        <linearGradient x1="50%" y1="0.812660393%" x2="50%" y2="99.1873396%" id="linearGradient-14">
+            <stop stop-color="#FFFFFF" offset="0%"></stop>
+            <stop stop-color="#F5F3F6" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="50.547046%" y1="15.7706093%" x2="50.547046%" y2="99.6415771%" id="linearGradient-15">
+            <stop stop-color="#FFB7BD" offset="0%"></stop>
+            <stop stop-color="#FB8F99" offset="51.04%"></stop>
+            <stop stop-color="#C4515D" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="50.1489188%" y1="5.40540541%" x2="50.1489188%" y2="109.009009%" id="linearGradient-16">
+            <stop stop-color="#252368" offset="0%"></stop>
+            <stop stop-color="#494797" offset="51.04%"></stop>
+            <stop stop-color="#171649" offset="100%"></stop>
+        </linearGradient>
+    </defs>
+    <g id="hamster-audio-icon-variation-3" stroke="none" fill="none" fill-rule="evenodd" stroke-width="1">
+        <g id="Group" transform="translate(8.512, 5.824)">
+            <g transform="translate(22.2154, 21.3567)">
+                <path d="M129.848557,85.5232522 C103.928557,85.5232522 81.7845568,107.987252 81.7845568,136.083252 C81.7845568,160.979252 99.1925568,177.171252 118.968557,179.603252 L175.352557,125.459252 C170.744557,100.755252 150.904557,85.5232522 129.848557,85.5232522 L129.848557,85.5232522 Z" id="ear-L" fill="url(#radialGradient-1)"></path>
+                <path d="M318.648557,85.5232522 C295.608557,85.5232522 277.944557,102.355252 273.528557,122.899252 L328.760557,179.603252 C350.200557,178.067252 366.392557,158.995252 366.392557,135.315252 C366.392557,107.859252 344.696557,85.5232522 318.648557,85.5232522 L318.648557,85.5232522 Z" id="ear-R" fill="url(#radialGradient-2)"></path>
+                <circle id="inner-ear-shade-L" fill="url(#radialGradient-3)" opacity="0.5" cx="137.016557" cy="115.667252" r="27.5392"></circle>
+                <circle id="inner-ear-shade-R" fill="url(#radialGradient-4)" opacity="0.5" cx="323.896557" cy="114.323252" r="24.4736"></circle>
+                <ellipse id="inner-ear-L" fill="url(#linearGradient-5)" cx="120.888557" cy="138.067252" rx="26.0608" ry="30.8416"></ellipse>
+                <ellipse id="inner-ear-R" fill="url(#linearGradient-6)" cx="327.800557" cy="138.067252" rx="25.8688" ry="30.8416"></ellipse>
+                <path d="M347.384557,216.979252 C326.904557,148.691252 274.616557,110.483252 224.632557,110.483252 C172.280557,110.483252 121.336557,149.331252 100.792557,216.595252 C86.9685568,229.715252 77.6885568,248.531252 77.6885568,268.947252 C77.6885568,320.403252 127.416557,357.907252 224.376557,357.907252 C331.192557,357.907252 368.888557,311.891252 368.888557,268.947252 C368.888557,249.299252 360.056557,230.419252 347.384557,216.979252 Z" id="head" fill="url(#radialGradient-7)"></path>
+                <path d="M347.384557,216.979252 C326.904557,148.691252 274.616557,117.907252 224.632557,117.907252 C165.880557,117.907252 124.152557,161.683252 109.880557,213.267252 C92.0885568,226.899252 79.2885568,248.659252 79.4784255,271.315252 C79.4784255,272.339252 79.5445568,273.363252 79.6085568,274.451252 L368.504557,276.947252 C368.824557,274.323252 368.888557,271.635252 368.888557,268.947252 C368.888557,249.299252 360.056557,230.419252 347.384557,216.979252 L347.384557,216.979252 Z" id="skull" fill="url(#radialGradient-8)"></path>
+                <path d="M346.360557,216.915252 L329.016557,243.987252 L368.056557,273.491252 C370.488557,251.731252 360.760557,230.867252 346.360557,216.915252 Z" id="cheek-R" fill="url(#radialGradient-9)"></path>
+                <path d="M329.144557,244.179252 C309.560557,244.179252 301.496557,254.675252 284.408557,254.675252 C257.848557,254.675252 251.640557,228.051252 223.544557,228.051252 C195.000557,228.051252 189.304557,254.675252 162.936557,254.675252 C145.912557,254.675252 136.184557,244.179252 116.920557,244.179252 C96.1205568,244.179252 79.0325568,258.003252 78.3285568,274.771252 C81.9765568,321.555252 129.720557,357.907252 224.376557,357.907252 C323.576557,357.907252 364.984557,319.763252 368.632557,276.115252 C368.248557,258.131252 350.136557,244.179252 329.144557,244.179252 L329.144557,244.179252 Z" id="head-bottom-half" fill="url(#radialGradient-10)"></path>
+                <g id="Eyes" transform="translate(139.3782, 200.0129)">
+                    <ellipse id="eye-L" fill="url(#radialGradient-11)" cx="21.3824" cy="22.7904" rx="21.3824" ry="22.7904"></ellipse>
+                    <circle id="eye-ball-L" fill="url(#linearGradient-12)" cx="19.6544" cy="13.1264" r="7.4816"></circle>
+                    <ellipse id="eye-R" fill="url(#radialGradient-13)" cx="147.5904" cy="22.7904" rx="21.5744" ry="22.7904"></ellipse>
+                    <circle id="eye-ball-R" fill="url(#linearGradient-14)" cx="142.6624" cy="13.2544" r="7.4816"></circle>
+                </g>
+                <path d="M238.008557,251.731252 C238.008557,256.851252 230.264557,261.907252 223.288557,261.907252 C215.992557,261.779252 208.760557,256.915252 208.760557,251.731252 C208.760557,246.419252 215.736557,244.051252 223.352557,244.051252 C231.160557,244.051252 238.008557,246.483252 238.008557,251.731252 Z" id="Path" fill="url(#linearGradient-15)"></path>
+                <path d="M252.600557,268.115252 C250.296557,267.539252 248.120557,268.883252 247.544557,270.995252 C246.392557,275.219252 242.232557,278.227252 237.880557,278.227252 C232.376557,278.227252 228.088557,274.195252 227.512557,269.651252 C227.192557,267.347252 225.336557,265.811252 223.224557,265.811252 C220.984557,265.811252 219.320557,267.411252 219.000557,269.587252 C218.296557,274.195252 213.688557,278.227252 208.376557,278.227252 C203.640557,278.227252 199.800557,275.027252 198.840557,271.059252 C198.264557,268.819252 196.024557,267.475252 193.720557,268.051252 C191.288557,268.627252 190.072557,271.059252 190.584557,273.427252 C192.312557,281.427252 200.504557,287.123252 208.376557,287.123252 C214.840557,287.123252 220.408557,283.795252 223.288557,279.443252 C226.360557,283.987252 232.120557,287.123252 238.264557,287.123252 C246.648557,287.123252 254.840557,280.979252 256.312557,273.235252 C256.888557,270.931252 255.160557,268.563252 252.600557,268.115252 L252.600557,268.115252 Z" id="mouth" fill="url(#linearGradient-16)"></path>
+            </g>
+        </g>
+    </g>
+</svg>

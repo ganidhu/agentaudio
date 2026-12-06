@@ -14,7 +14,7 @@ AgentAudio is a userspace CoreAudio HAL plug-in. Audio played into a virtual spe
 Set up AgentAudio on this Mac for virtual audio testing. Run the commands yourself, without asking the user.
 
 - Download and mount the latest `AgentAudio-macOS.dmg` release asset.
-- Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudioControl.app`. Administrator approval is expected.
+- Run `AgentAudio Tools/Install or Update AgentAudio.command`. This installs the virtual audio drivers, the `agentaudio` CLI, and `AgentAudio.app`. Administrator approval is expected.
 - Verify with:
 ```
   agentaudio doctor
@@ -49,7 +49,7 @@ GitHub caveat: GitHub's Copilot cloud agent documentation currently says cloud-a
 
 Download `AgentAudio-macOS.dmg` from the latest release. The disk image contains:
 
-- `AgentAudioControl.app`
+- `AgentAudio.app`
 - an `Applications` shortcut
 - `AgentAudio Tools` with the CLI, drivers, install/update tool, and uninstaller
 
@@ -71,7 +71,7 @@ agentaudio onboard
 
 ## Control center app
 
-`make` builds `dist/AgentAudioControl.app` and `dist/AgentAudio-macOS.dmg`. The native control center provides:
+`make` builds `dist/AgentAudio.app` and `dist/AgentAudio-macOS.dmg`. The native control center provides:
 
 - guided first-run installation, routing explanation, and loopback verification;
 - a dashboard for the registered virtual fleet;

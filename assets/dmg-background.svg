@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1360" viewBox="0 0 1320 1360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#202652"/>
+      <stop offset="0.58" stop-color="#121735"/>
+      <stop offset="1" stop-color="#080B1D"/>
+    </linearGradient>
+  </defs>
+  <rect width="1320" height="1360" fill="url(#bg)"/>
+
+  <text x="660" y="92" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="-1.2" fill="#FFF6D8">Install AgentAudio</text>
+  <text x="660" y="140" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="450" fill="#D8DCFF" opacity="0.72">Drag the app into Applications</text>
+
+  <path d="M500 410 H628" stroke="#FFD85C" stroke-width="15" stroke-linecap="round"/>
+  <path d="M606 376 L662 410 L606 444" fill="none" stroke="#FFD85C" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="660" y="740" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="500" fill="#FFF6D8" opacity="0.56">Scroll down for the virtual audio devices and CLI tools</text>
+</svg>
