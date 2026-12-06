@@ -11,6 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
 BUILD="$ROOT/build-driver"
 
+hdiutil detach "$DIST/dmg-mount" -force -quiet >/dev/null 2>&1 || true
 rm -rf "$DIST" "$BUILD"
 mkdir -p "$DIST" "$BUILD"
 

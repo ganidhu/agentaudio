@@ -91,16 +91,35 @@ echo "AgentAudio uninstalled."
 TOOL
 chmod 755 "$TOOLS"/*.command "$TOOLS/CLI/agentaudio"
 RW_DMG="dist/AgentAudio-macOS-rw.dmg"
-MOUNT_DIR="dist/dmg-mount"
+MOUNT_DIR="$ROOT/dist/dmg-mount"
+BUILD_VOLNAME="AgentAudioBuild$$"
+DMG_MOUNTED=0
+
+cleanup_dmg_mount() {
+  if [ "$DMG_MOUNTED" = "1" ]; then
+    hdiutil detach "$MOUNT_DIR" -quiet >/dev/null 2>&1 || hdiutil detach "$MOUNT_DIR" -force -quiet >/dev/null 2>&1 || true
+    DMG_MOUNTED=0
+  fi
+}
+trap cleanup_dmg_mount EXIT
+
+hdiutil detach "$MOUNT_DIR" -force -quiet >/dev/null 2>&1 || true
 rm -rf "$RW_DMG" "$MOUNT_DIR"
 mkdir -p "$MOUNT_DIR"
-hdiutil create -volname AgentAudio -srcfolder "$STAGE" -ov -format UDRW "$RW_DMG" >/dev/null
-hdiutil attach "$RW_DMG" -mountpoint "$MOUNT_DIR" -nobrowse -quiet
+hdiutil create -volname "$BUILD_VOLNAME" -srcfolder "$STAGE" -ov -format UDRW "$RW_DMG" >/dev/null
+hdiutil attach "$RW_DMG" -mountpoint "$MOUNT_DIR" -quiet
+DMG_MOUNTED=1
 mkdir -p "$MOUNT_DIR/.background"
 cp assets/dmg-background.png "$MOUNT_DIR/.background/background.png"
-if ! osascript <<'APPLESCRIPT'
+if AGENTAUDIO_BUILD_VOLUME="$BUILD_VOLNAME" osascript <<'APPLESCRIPT'
+set buildVolumeName to system attribute "AGENTAUDIO_BUILD_VOLUME"
 tell application "Finder"
-  tell disk "AgentAudio"
+  repeat 40 times
+    if exists disk buildVolumeName then exit repeat
+    delay 0.25
+  end repeat
+  if not (exists disk buildVolumeName) then error "Finder did not expose the mounted build volume"
+  tell disk buildVolumeName
     open
     delay 1
     set current view of container window to icon view
@@ -124,10 +143,16 @@ tell application "Finder"
 end tell
 APPLESCRIPT
 then
-  hdiutil detach "$MOUNT_DIR" -quiet || true
-  exit 1
+  diskutil rename "$MOUNT_DIR" AgentAudio >/dev/null
+  hdiutil detach "$MOUNT_DIR" -quiet
+  DMG_MOUNTED=0
+  hdiutil convert "$RW_DMG" -format UDZO -o "$DMG" -ov >/dev/null
+else
+  echo "warning: Finder automation unavailable; packaging DMG without a custom installer canvas" >&2
+  cleanup_dmg_mount
+  rm -f "$RW_DMG"
+  hdiutil create -volname AgentAudio -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
 fi
-hdiutil detach "$MOUNT_DIR" -quiet
-hdiutil convert "$RW_DMG" -format UDZO -o "$DMG" -ov >/dev/null
 rm -rf "$STAGE" "$RW_DMG" "$MOUNT_DIR"
+trap - EXIT
 echo "Built $APP and $DMG"
