@@ -142,7 +142,7 @@ tell application "Finder"
     set background picture of viewOptions to file ".background:background.png"
     set position of item "AgentAudio.app" of container window to {170, 205}
     set position of item "Applications" of container window to {490, 205}
-    set position of item "AgentAudio Tools" of container window to {330, 335}
+    set position of item "AgentAudio Tools" of container window to {330, 470}
     close
     open
     delay 1
