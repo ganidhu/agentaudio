@@ -14,6 +14,27 @@ for bundle in dist/*.driver; do [ -d "$bundle" ] && cp -R "$bundle" "$APP/Conten
 cp scripts/loopback-test.sh "$APP/Contents/Resources/scripts/loopback-test.sh"
 for resource_bundle in app/.build/apple/Products/Release/*.bundle; do [ -d "$resource_bundle" ] && cp -R "$resource_bundle" "$APP/Contents/Resources/"; done
 cp assets/AgentAudioLogo.icns "$APP/Contents/Resources/AgentAudioLogo.icns"
+
+ICON_SOURCE="assets/branding/AgentAudio.icon"
+ICON_NAME_PLIST=""
+if xcrun actool "$ICON_SOURCE" \
+  --compile "$APP/Contents/Resources" \
+  --output-format human-readable-text \
+  --notices --warnings --errors \
+  --output-partial-info-plist "dist/AgentAudioIcon.plist" \
+  --app-icon AgentAudio \
+  --include-all-app-icons \
+  --enable-on-demand-resources NO \
+  --development-region en \
+  --target-device mac \
+  --minimum-deployment-target 26.0 \
+  --platform macosx; then
+  ICON_NAME_PLIST="  <key>CFBundleIconName</key><string>AgentAudio</string>"
+  echo "Compiled Liquid Glass app icon"
+else
+  echo "warning: Liquid Glass icon compilation unavailable; using legacy icns fallback" >&2
+fi
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -24,6 +45,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>AgentAudio</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>AgentAudioLogo</string>
+${ICON_NAME_PLIST}
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
