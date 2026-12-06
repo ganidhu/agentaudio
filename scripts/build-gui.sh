@@ -90,6 +90,44 @@ sudo killall coreaudiod 2>/dev/null || true
 echo "AgentAudio uninstalled."
 TOOL
 chmod 755 "$TOOLS"/*.command "$TOOLS/CLI/agentaudio"
-hdiutil create -volname AgentAudio -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
-rm -rf "$STAGE"
+RW_DMG="dist/AgentAudio-macOS-rw.dmg"
+MOUNT_DIR="dist/dmg-mount"
+rm -rf "$RW_DMG" "$MOUNT_DIR"
+mkdir -p "$MOUNT_DIR"
+hdiutil create -volname AgentAudio -srcfolder "$STAGE" -ov -format UDRW "$RW_DMG" >/dev/null
+hdiutil attach "$RW_DMG" -mountpoint "$MOUNT_DIR" -nobrowse -quiet
+mkdir -p "$MOUNT_DIR/.background"
+cp assets/dmg-background.png "$MOUNT_DIR/.background/background.png"
+if ! osascript <<'APPLESCRIPT'
+tell application "Finder"
+  tell disk "AgentAudio"
+    open
+    delay 1
+    set current view of container window to icon view
+    set toolbar visible of container window to false
+    set statusbar visible of container window to false
+    set the bounds of container window to {320, 120, 980, 540}
+    set viewOptions to icon view options of container window
+    set arrangement of viewOptions to not arranged
+    set icon size of viewOptions to 96
+    set text size of viewOptions to 12
+    set label position of viewOptions to bottom
+    set background picture of viewOptions to file ".background:background.png"
+    set position of item "AgentAudio.app" of container window to {170, 205}
+    set position of item "Applications" of container window to {490, 205}
+    set position of item "AgentAudio Tools" of container window to {330, 335}
+    close
+    open
+    delay 1
+    update without registering applications
+  end tell
+end tell
+APPLESCRIPT
+then
+  hdiutil detach "$MOUNT_DIR" -quiet || true
+  exit 1
+fi
+hdiutil detach "$MOUNT_DIR" -quiet
+hdiutil convert "$RW_DMG" -format UDZO -o "$DMG" -ov >/dev/null
+rm -rf "$STAGE" "$RW_DMG" "$MOUNT_DIR"
 echo "Built $APP and $DMG"
