@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="840" viewBox="0 0 1320 840">
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1240" viewBox="0 0 1320 1240">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FFF9DF"/>
@@ -13,7 +13,7 @@
       <feGaussianBlur stdDeviation="18"/>
     </filter>
   </defs>
-  <rect width="1320" height="840" fill="url(#bg)"/>
+  <rect width="1320" height="1240" fill="url(#bg)"/>
   <circle cx="112" cy="96" r="178" fill="#FFFFFF" opacity="0.22" filter="url(#soft)"/>
   <circle cx="1192" cy="730" r="230" fill="#F9A927" opacity="0.18" filter="url(#soft)"/>
   <circle cx="1196" cy="112" r="128" fill="#FFFFFF" opacity="0.17"/>
@@ -31,4 +31,9 @@
   </g>
 
   <text x="660" y="740" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="500" fill="#282B62" opacity="0.48">Scroll down for the virtual audio devices and CLI tools</text>
+
+  <path d="M220 878 H1100" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.24"/>
+  <circle cx="660" cy="1040" r="142" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.22"/>
+  <circle cx="1188" cy="1128" r="126" fill="#FFFFFF" opacity="0.11"/>
+  <circle cx="126" cy="984" r="92" fill="#FFFFFF" opacity="0.10"/>
 </svg>
