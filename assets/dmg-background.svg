@@ -1,23 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1360" viewBox="0 0 1320 1360">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#252B61"/>
-      <stop offset="0.52" stop-color="#151A3F"/>
-      <stop offset="1" stop-color="#090B20"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#202652"/>
+      <stop offset="0.58" stop-color="#121735"/>
+      <stop offset="1" stop-color="#080B1D"/>
     </linearGradient>
-    <linearGradient id="arrow" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#302D78" stop-opacity="0.28"/>
-      <stop offset="1" stop-color="#302D78" stop-opacity="0.74"/>
-    </linearGradient>
-    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="18"/>
-    </filter>
   </defs>
   <rect width="1320" height="1360" fill="url(#bg)"/>
-  <circle cx="112" cy="96" r="178" fill="#FFD85C" opacity="0.16" filter="url(#soft)"/>
-  <circle cx="1192" cy="730" r="230" fill="#F9A927" opacity="0.20" filter="url(#soft)"/>
-  <circle cx="1196" cy="112" r="128" fill="#FFFFFF" opacity="0.07"/>
-  <circle cx="92" cy="730" r="106" fill="#FFFFFF" opacity="0.06"/>
 
   <text x="660" y="92" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="-1.2" fill="#FFF6D8">Install AgentAudio</text>
   <text x="660" y="140" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="450" fill="#D8DCFF" opacity="0.72">Drag the app into Applications</text>
@@ -25,15 +14,5 @@
   <path d="M500 410 H628" stroke="#FFD85C" stroke-width="15" stroke-linecap="round"/>
   <path d="M606 376 L662 410 L606 444" fill="none" stroke="#FFD85C" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <g opacity="0.22">
-    <circle cx="330" cy="410" r="142" fill="none" stroke="#FFF6D8" stroke-width="3"/>
-    <circle cx="990" cy="410" r="142" fill="none" stroke="#FFF6D8" stroke-width="3"/>
-  </g>
-
-  <text x="660" y="740" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="500" fill="#FFF6D8" opacity="0.58">Scroll down for the virtual audio devices and CLI tools</text>
-
-  <path d="M220 878 H1100" stroke="#FFF6D8" stroke-width="3" stroke-linecap="round" opacity="0.24"/>
-  <circle cx="660" cy="1040" r="142" fill="none" stroke="#FFF6D8" stroke-width="3" opacity="0.22"/>
-  <circle cx="1188" cy="1128" r="126" fill="#FFD85C" opacity="0.10"/>
-  <circle cx="126" cy="984" r="92" fill="#FFFFFF" opacity="0.05"/>
+  <text x="660" y="740" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="500" fill="#FFF6D8" opacity="0.56">Scroll down for the virtual audio devices and CLI tools</text>
 </svg>
